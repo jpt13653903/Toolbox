@@ -23,37 +23,44 @@ LibInclude =
 
 Version = -DMAJOR_VERSION=1 -DMINOR_VERSION=0
 
-Objects = obj/Calculator.o    \
-          obj/Dictionary.o    \
-          obj/FileWrapper.o   \
-          obj/JSON.o          \
-          obj/LLRBTree.o      \
-          obj/General.o       \
-          obj/UTF_Converter.o \
-          obj/XML.o
+Objects += obj/Calculator.o
+Objects += obj/Dictionary.o
+Objects += obj/FileWrapper.o
+Objects += obj/JSON.o
+Objects += obj/LLRBTree.o
+Objects += obj/General.o
+Objects += obj/UTF_Converter.o
+Objects += obj/XML.o
+Objects += obj/YAML.o
 
-Headers = *.h \
-          $(Toolbox)/*.h
+Output += bin/testCalculator.exe
+Output += bin/testDebugMessages.exe
+Output += bin/testDictionary.exe
+Output += bin/testFileWrapper.exe
+Output += bin/testJSON.exe
+Output += bin/testUTF_Converter.exe
+Output += bin/testXML.exe
+Output += bin/testYAML.exe
+
+Tests += testCalculator
+Tests += testDebugMessages
+Tests += testDictionary
+Tests += testFileWrapper
+Tests += testJSON
+Tests += testUTF_Converter
+Tests += testXML
+Tests += testYAML
+
+Headers += *.h
+Headers += $(Toolbox)/*.h
 #-------------------------------------------------------------------------------
 
 .PHONY: clean all
 .SECONDARY:
 
-all: bin/testCalculator.exe    \
-     bin/testDebugMessages.exe \
-     bin/testDictionary.exe    \
-     bin/testFileWrapper.exe   \
-     bin/testJSON.exe          \
-     bin/testUTF_Converter.exe \
-     bin/testXML.exe
+all: $(Output)
 
-test: testCalculator    \
-      testDebugMessages \
-      testDictionary    \
-      testFileWrapper   \
-      testJSON          \
-      testUTF_Converter \
-      testXML
+test: $(Tests)
 
 test%: bin/test%.exe
 	mkdir -p testOutput

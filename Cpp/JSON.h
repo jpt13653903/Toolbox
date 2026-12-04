@@ -23,10 +23,10 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 class Json{
     public: // Object type
-        enum Type{
-            typeNull  , typeTrue, typeFalse,
-            typeString, typeNumber,
-            typeObject, typeArray,
+        enum class Type{
+            Null  , True, False,
+            String, Number,
+            Object, Array,
         } type;
 //------------------------------------------------------------------------------
 
