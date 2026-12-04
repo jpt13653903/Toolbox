@@ -170,10 +170,10 @@ bool testScript()
     info("yaml =\n%s", yaml.stringify());
 
     Yaml* pages = yaml["pages"];
-    assert(pages && pages->type == Yaml::typeArray && pages->items.size() == 4, return false);
+    assert(pages && pages->type == Yaml::Type::Array && pages->items.size() == 4, return false);
 
     Yaml* bottom = (*pages)[1];
-    assert((*bottom)["mirror"]->type == Yaml::typeTrue, return false);
+    assert((*bottom)["mirror"]->type == Yaml::Type::True, return false);
 
     Yaml* layer = (*(*bottom)["layers"])[0];
     assert((*layer)["file"]->string == "bottom_copper.grb", return false);
@@ -212,18 +212,18 @@ bool testScalars()
 
     info("yaml =\n%s", yaml.stringify());
 
-    assert(yaml[ 0]->type   == Yaml::typeNull  , return false);
-    assert(yaml[ 1]->type   == Yaml::typeNull  , return false);
-    assert(yaml[ 2]->type   == Yaml::typeTrue  , return false);
-    assert(yaml[ 3]->type   == Yaml::typeFalse , return false);
-    assert(yaml[ 4]->number == 31              , return false);
-    assert(yaml[ 5]->number == 15              , return false);
-    assert(yaml[ 6]->number == -150            , return false);
-    assert(isinf(yaml[7]->number)              , return false);
-    assert(yaml[ 8]->string == "yes"           , return false);
-    assert(yaml[ 9]->string == "0,128,0"       , return false);
-    assert(yaml[10]->string == "1.2.3"         , return false);
-    assert(yaml[11]->type   == Yaml::typeString, return false);
+    assert(yaml[ 0]->type   == Yaml::Type::Null  , return false);
+    assert(yaml[ 1]->type   == Yaml::Type::Null  , return false);
+    assert(yaml[ 2]->type   == Yaml::Type::True  , return false);
+    assert(yaml[ 3]->type   == Yaml::Type::False , return false);
+    assert(yaml[ 4]->number == 31                , return false);
+    assert(yaml[ 5]->number == 15                , return false);
+    assert(yaml[ 6]->number == -150              , return false);
+    assert(isinf(yaml[7]->number)                , return false);
+    assert(yaml[ 8]->string == "yes"             , return false);
+    assert(yaml[ 9]->string == "0,128,0"         , return false);
+    assert(yaml[10]->string == "1.2.3"           , return false);
+    assert(yaml[11]->type   == Yaml::Type::String, return false);
 
     if(!roundTrip(&yaml)) return false;
 
@@ -236,15 +236,15 @@ bool testErrors()
     start("Testing error reporting (the errors below are expected)");
 
     const char* invalid[] = {
-        "a: 1\na: 2\n",          // Duplicate key
+        "a: 1\na: 2\n",           // Duplicate key
         "a:\n    b: 1\n  c: 2\n", // Bad indentation
-        "a: 1\n\tb: 2\n",        // Tab indentation
-        "a: *missing\n",         // Unknown anchor
-        "a: !!str 1\n",          // Tags are not supported
-        "a: \"open\nb: 2\n",     // Unterminated string
-        "a: [1, 2\nb: 3\n",      // Unterminated flow sequence
-        "title: Note: this\n",   // Unquoted ": " in a value
-        "a: 1\n---\nb: 2\n",     // Multiple documents
+        "a: 1\n\tb: 2\n",         // Tab indentation
+        "a: *missing\n",          // Unknown anchor
+        "a: !!str 1\n",           // Tags are not supported
+        "a: \"open\nb: 2\n",      // Unterminated string
+        "a: [1, 2\nb: 3\n",       // Unterminated flow sequence
+        "title: Note: this\n",    // Unquoted ": " in a value
+        "a: 1\n---\nb: 2\n",      // Multiple documents
     };
 
     for(auto text: invalid){

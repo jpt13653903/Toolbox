@@ -136,29 +136,29 @@ static void resolvePlain(Yaml* value, const std::string& text)
        text == "null" || text == "Null" || text == "NULL") return;
 
     if(text == "true" || text == "True" || text == "TRUE"){
-        value->type = Yaml::typeTrue;
+        value->type = Yaml::Type::True;
         return;
     }
     if(text == "false" || text == "False" || text == "FALSE"){
-        value->type = Yaml::typeFalse;
+        value->type = Yaml::Type::False;
         return;
     }
 
     double number;
     if(parseNumber(text, &number)){
-        value->type   = Yaml::typeNumber;
+        value->type   = Yaml::Type::Number;
         value->number = number;
         return;
     }
 
-    value->type   = Yaml::typeString;
+    value->type   = Yaml::Type::String;
     value->string = text;
 }
 //------------------------------------------------------------------------------
 
 Yaml::Yaml()
 {
-    type   = typeNull;
+    type   = Type::Null;
     string = "";
     number = 0;
 }
@@ -166,7 +166,7 @@ Yaml::Yaml()
 
 Yaml::Yaml(Yaml& value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -175,7 +175,7 @@ Yaml::Yaml(Yaml& value)
 
 Yaml::Yaml(const char* value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -184,7 +184,7 @@ Yaml::Yaml(const char* value)
 
 Yaml::Yaml(int value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -193,7 +193,7 @@ Yaml::Yaml(int value)
 
 Yaml::Yaml(unsigned value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -202,7 +202,7 @@ Yaml::Yaml(unsigned value)
 
 Yaml::Yaml(double value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -211,7 +211,7 @@ Yaml::Yaml(double value)
 
 Yaml::Yaml(bool value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -242,7 +242,7 @@ void Yaml::clear()
     for(size_t n = 0; n < items.size(); n++) delete items[n];
     items.clear();
 
-    type = typeNull;
+    type = Type::Null;
 }
 //------------------------------------------------------------------------------
 
@@ -254,20 +254,20 @@ void Yaml::operator=(Yaml& value)
     type = value.type;
 
     switch(value.type){
-        case typeNull:
-        case typeTrue:
-        case typeFalse:
+        case Type::Null:
+        case Type::True:
+        case Type::False:
             break;
 
-        case typeString:
+        case Type::String:
             string = value.string;
             break;
 
-        case typeNumber:
+        case Type::Number:
             number = value.number;
             break;
 
-        case typeObject:
+        case Type::Object:
             for(
                 auto object = value.objects.begin();
                 object != value.objects.end();
@@ -275,7 +275,7 @@ void Yaml::operator=(Yaml& value)
             ) addOrUpdate(object->first.c_str(), *(object->second));
             break;
 
-        case typeArray:
+        case Type::Array:
             for(size_t n = 0; n < value.items.size(); n++) append(*(value.items[n]));
             break;
 
@@ -288,7 +288,7 @@ void Yaml::operator=(Yaml& value)
 void Yaml::operator=(const char* value)
 {
     clear();
-    type   = typeString;
+    type   = Type::String;
     string = value;
 }
 //------------------------------------------------------------------------------
@@ -296,7 +296,7 @@ void Yaml::operator=(const char* value)
 void Yaml::operator=(int value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -304,7 +304,7 @@ void Yaml::operator=(int value)
 void Yaml::operator=(unsigned value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -312,7 +312,7 @@ void Yaml::operator=(unsigned value)
 void Yaml::operator=(double value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -320,14 +320,14 @@ void Yaml::operator=(double value)
 void Yaml::operator=(bool value)
 {
     clear();
-    if(value) type = typeTrue;
-    else      type = typeFalse;
+    if(value) type = Type::True;
+    else      type = Type::False;
 }
 //------------------------------------------------------------------------------
 
 Yaml* Yaml::addOrUpdate(Yaml& value)
 {
-    if(value.type == typeObject){
+    if(value.type == Type::Object){
         for(auto& [name, object]: value.objects)
             addOrUpdate(name.c_str(), *(object));
     }else{
@@ -339,7 +339,7 @@ Yaml* Yaml::addOrUpdate(Yaml& value)
 
 Yaml* Yaml::addOrUpdate(const char* name, Yaml& value)
 {
-    type = typeObject;
+    type = Type::Object;
 
     Yaml* yaml = operator[](name);
     if(yaml) return yaml->addOrUpdate(value);
@@ -400,11 +400,11 @@ Yaml* Yaml::operator[] (const char* name)
 void Yaml::append(Yaml& value)
 {
     // if the array is empty, add any existing object as the first item in the array
-    if(items.empty() && type != typeNull && type != typeArray){
+    if(items.empty() && type != Type::Null && type != Type::Array){
         Yaml* item = new Yaml(*this);
         items.push_back(item);
     }
-    type = typeArray;
+    type = Type::Array;
 
     Yaml* item = new Yaml(value);
     items.push_back(item);
@@ -1043,7 +1043,7 @@ bool Yaml::readBlockScalar(Yaml* value, int parentIndent)
     }
 
     value->clear();
-    value->type   = typeString;
+    value->type   = Type::String;
     value->string = body;
 
     return readBlankLines();
@@ -1129,7 +1129,7 @@ bool Yaml::readBlockContent(Yaml* value, int parentIndent, bool compact)
     }
     if(c == '"' || c == '\''){
         value->clear();
-        value->type = typeString;
+        value->type = Type::String;
         if(!readQuoted(&value->string)) return false;
         return readToNextContent();
     }
@@ -1141,7 +1141,7 @@ bool Yaml::readBlockContent(Yaml* value, int parentIndent, bool compact)
 bool Yaml::readBlockMapping(Yaml* map, int indent)
 {
     map->clear();
-    map->type = typeObject;
+    map->type = Type::Object;
 
     std::vector<Yaml*> merges;
     bool result = true;
@@ -1219,7 +1219,7 @@ bool Yaml::readBlockMapping(Yaml* map, int indent)
 bool Yaml::readBlockSequence(Yaml* sequence, int indent)
 {
     sequence->clear();
-    sequence->type = typeArray;
+    sequence->type = Type::Array;
 
     while(true){
         readIndex++; // '-'
@@ -1247,15 +1247,15 @@ bool Yaml::readMerges(Yaml* map, std::vector<Yaml*>& merges)
 {
     for(auto merge: merges){
         std::vector<Yaml*> sources;
-        if     (merge->type == typeObject) sources.push_back(merge);
-        else if(merge->type == typeArray ) sources = merge->items;
+        if     (merge->type == Type::Object) sources.push_back(merge);
+        else if(merge->type == Type::Array ) sources = merge->items;
 
-        if(sources.empty() && merge->type != typeArray){
+        if(sources.empty() && merge->type != Type::Array){
             readError("The value of a merge key (<<) must be a mapping or a list of mappings");
             return false;
         }
         for(auto source: sources){
-            if(source->type != typeObject){
+            if(source->type != Type::Object){
                 readError("The value of a merge key (<<) must be a mapping or a list of mappings");
                 return false;
             }
@@ -1292,7 +1292,7 @@ bool Yaml::readFlowNode(Yaml* value)
 
     }else if(c == '"' || c == '\''){
         value->clear();
-        value->type = typeString;
+        value->type = Type::String;
         result = readQuoted(&value->string);
 
     }else if(readIndex >= readSize || c == ',' || c == ']' || c == '}'){
@@ -1321,7 +1321,7 @@ bool Yaml::readFlowSequence(Yaml* sequence)
     readIndex++; // '['
 
     sequence->clear();
-    sequence->type = typeArray;
+    sequence->type = Type::Array;
 
     while(true){
         readFlowSpace();
@@ -1363,7 +1363,7 @@ bool Yaml::readFlowMapping(Yaml* map)
     readIndex++; // '{'
 
     map->clear();
-    map->type = typeObject;
+    map->type = Type::Object;
 
     std::vector<Yaml*> merges;
     bool result = false;
@@ -1532,7 +1532,7 @@ static bool isPlainSafe(const std::string& s, bool flow)
 
     Yaml test;
     resolvePlain(&test, s);
-    return test.type == Yaml::typeString;
+    return test.type == Yaml::Type::String;
 }
 //------------------------------------------------------------------------------
 
@@ -1591,14 +1591,14 @@ static void writeNumber(std::string& out, double number)
 void Yaml::writeScalar(std::string& out, bool flow)
 {
     switch(type){
-        case typeNull  : out += "null" ; break;
-        case typeTrue  : out += "true" ; break;
-        case typeFalse : out += "false"; break;
-        case typeString: writeString(out, string, flow); break;
-        case typeNumber: writeNumber(out, number); break;
-        case typeObject: out += "{}"   ; break; // Only called when empty
-        case typeArray : out += "[]"   ; break; // Only called when empty
-        default        : break;
+        case Type::Null  : out += "null" ; break;
+        case Type::True  : out += "true" ; break;
+        case Type::False : out += "false"; break;
+        case Type::String: writeString(out, string, flow); break;
+        case Type::Number: writeNumber(out, number); break;
+        case Type::Object: out += "{}"   ; break; // Only called when empty
+        case Type::Array : out += "[]"   ; break; // Only called when empty
+        default          : break;
     }
 }
 //------------------------------------------------------------------------------
@@ -1606,8 +1606,8 @@ void Yaml::writeScalar(std::string& out, bool flow)
 // Writes the value after "key:" or "-" (which the caller has written)
 void Yaml::writeValue(std::string& out, int indent, bool afterDash)
 {
-    bool collection = (type == typeObject && !objects.empty()) ||
-                      (type == typeArray  && !items  .empty());
+    bool collection = (type == Type::Object && !objects.empty()) ||
+                      (type == Type::Array  && !items  .empty());
 
     if(!collection){
         out += ' ';
@@ -1617,12 +1617,12 @@ void Yaml::writeValue(std::string& out, int indent, bool afterDash)
     }
 
     // Short lists of scalars are written in flow style, e.g. [0, 128, 0]
-    if(type == typeArray){
+    if(type == Type::Array){
         std::string flow = "[";
         for(size_t n = 0; n < items.size() && flow.size() <= 60; n++){
             Yaml* item = items[n];
-            if((item->type == typeObject && !item->objects.empty()) ||
-               (item->type == typeArray  && !item->items  .empty())){
+            if((item->type == Type::Object && !item->objects.empty()) ||
+               (item->type == Type::Array  && !item->items  .empty())){
                 flow.clear();
                 break;
             }
@@ -1652,7 +1652,7 @@ void Yaml::writeCollection(std::string& out, int indent, bool skipFirstIndent)
 {
     bool first = true;
 
-    if(type == typeObject){
+    if(type == Type::Object){
         for(auto& [name, object]: objects){
             if(!(first && skipFirstIndent)) out.append(indent, ' ');
             writeString(out, name);
@@ -1675,8 +1675,8 @@ const char* Yaml::stringify()
 {
     stringification.clear();
 
-    bool collection = (type == typeObject && !objects.empty()) ||
-                      (type == typeArray  && !items  .empty());
+    bool collection = (type == Type::Object && !objects.empty()) ||
+                      (type == Type::Array  && !items  .empty());
 
     if(collection){
         writeCollection(stringification, 0, false);

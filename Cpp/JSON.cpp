@@ -44,7 +44,7 @@ void operator+= (std::string& s, uint16_t character){ s += (uint32_t)character; 
 
 Json::Json()
 {
-    type   = typeNull;
+    type   = Type::Null;
     string = "";
     number = 0;
 }
@@ -52,7 +52,7 @@ Json::Json()
 
 Json::Json(Json& value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -61,7 +61,7 @@ Json::Json(Json& value)
 
 Json::Json(const char* value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -70,7 +70,7 @@ Json::Json(const char* value)
 
 Json::Json(int value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -79,7 +79,7 @@ Json::Json(int value)
 
 Json::Json(unsigned value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -88,7 +88,7 @@ Json::Json(unsigned value)
 
 Json::Json(double value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -97,7 +97,7 @@ Json::Json(double value)
 
 Json::Json(bool value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -125,7 +125,7 @@ void Json::clear()
     for(size_t n = 0; n < items.size(); n++) delete items[n];
     items.clear();
 
-    type = typeNull;
+    type = Type::Null;
 }
 //------------------------------------------------------------------------------
 
@@ -135,20 +135,20 @@ void Json::operator=(Json& value)
     type = value.type;
 
     switch(value.type){
-        case typeNull:
-        case typeTrue:
-        case typeFalse:
+        case Type::Null:
+        case Type::True:
+        case Type::False:
             break;
 
-        case typeString:
+        case Type::String:
             string = value.string;
             break;
 
-        case typeNumber:
+        case Type::Number:
             number = value.number;
             break;
 
-        case typeObject:
+        case Type::Object:
             for(
                 auto object = value.objects.begin();
                 object != value.objects.end();
@@ -156,7 +156,7 @@ void Json::operator=(Json& value)
             ) addOrUpdate(object->first.c_str(), *(object->second));
             break;
 
-        case typeArray:
+        case Type::Array:
             for(size_t n = 0; n < value.items.size(); n++) append(*(value.items[n]));
             break;
 
@@ -169,7 +169,7 @@ void Json::operator=(Json& value)
 void Json::operator=(const char* value)
 {
     clear();
-    type   = typeString;
+    type   = Type::String;
     string = value;
 }
 //------------------------------------------------------------------------------
@@ -177,7 +177,7 @@ void Json::operator=(const char* value)
 void Json::operator=(int value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -185,7 +185,7 @@ void Json::operator=(int value)
 void Json::operator=(unsigned value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -193,7 +193,7 @@ void Json::operator=(unsigned value)
 void Json::operator=(double value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -201,14 +201,14 @@ void Json::operator=(double value)
 void Json::operator=(bool value)
 {
     clear();
-    if(value) type = typeTrue;
-    else      type = typeFalse;
+    if(value) type = Type::True;
+    else      type = Type::False;
 }
 //------------------------------------------------------------------------------
 
 Json* Json::addOrUpdate(Json& value)
 {
-    if(value.type == typeObject){
+    if(value.type == Type::Object){
         for(auto& [name, object]: value.objects)
             addOrUpdate(name.c_str(), *(object));
     }else{
@@ -220,7 +220,7 @@ Json* Json::addOrUpdate(Json& value)
 
 Json* Json::addOrUpdate(const char* name, Json& value)
 {
-    type = typeObject;
+    type = Type::Object;
 
     Json* json = operator[](name);
     if(json) return json->addOrUpdate(value);
@@ -281,11 +281,11 @@ Json* Json::operator[] (const char* name)
 void Json::append(Json& value)
 {
     // if the array is empty, add any existing object as the first item in the array
-    if(items.empty() && type != typeNull && type != typeArray){
+    if(items.empty() && type != Type::Null && type != Type::Array){
         Json* item = new Json(*this);
         items.push_back(item);
     }
-    type = typeArray;
+    type = Type::Array;
 
     Json* item = new Json(value);
     items.push_back(item);
@@ -600,7 +600,7 @@ bool Json::readString(std::string* value)
 bool Json::readString(Json* value)
 {
     if(readString(&(value->string))){
-        value->type = typeString;
+        value->type = Type::String;
         return true;
     }
     return false;
@@ -637,19 +637,19 @@ bool Json::readNumber(Json* value)
 
     if(readIndex+8 <= readSize && !strncmp(readBuffer+readIndex, "Infinity", 8)){
         readIndex += 8;
-        value->type   = typeNumber;
+        value->type   = Type::Number;
         value->number = 1.0/0.0;
         return true;
     }
     if(readIndex+9 <= readSize && !strncmp(readBuffer+readIndex, "-Infinity", 9)){
         readIndex += 9;
-        value->type   = typeNumber;
+        value->type   = Type::Number;
         value->number = -1.0/0.0;
         return true;
     }
     if(readIndex+3 <= readSize && !strncmp(readBuffer+readIndex, "NaN", 3)){
         readIndex += 3;
-        value->type   = typeNumber;
+        value->type   = Type::Number;
         value->number = 0.0/0.0;
         return true;
     }
@@ -675,12 +675,12 @@ bool Json::readNumber(Json* value)
 
     if(readIndex+2 <= readSize && !strncmp(readBuffer+readIndex, "0x", 2)){
         readIndex += 2;
-        value->type = typeNumber;
+        value->type = Type::Number;
         return readHexadecimal(value, sign);
     }
     if(readIndex+2 <= readSize && !strncmp(readBuffer+readIndex, "0X", 2)){
         readIndex += 2;
-        value->type = typeNumber;
+        value->type = Type::Number;
         return readHexadecimal(value, sign);
     }
 
@@ -755,7 +755,7 @@ bool Json::readObject(Json* objectList)
     readIndex++;
 
     objectList->clear();
-    objectList->type = typeObject;
+    objectList->type = Type::Object;
 
     std::string name;
 
@@ -816,7 +816,7 @@ bool Json::readArray(Json* objectList)
     readIndex++;
 
     objectList->clear();
-    objectList->type = typeArray;
+    objectList->type = Type::Array;
 
     Json value;
 
@@ -866,17 +866,17 @@ bool Json::readValue(Json* value)
 
     if(readIndex+4 <= readSize && !strncmp(readBuffer+readIndex, "true", 4)){
         readIndex += 4;
-        value->type = typeTrue;
+        value->type = Type::True;
         return true;
     }
     if(readIndex+5 <= readSize && !strncmp(readBuffer+readIndex, "false", 5)){
         readIndex += 5;
-        value->type = typeFalse;
+        value->type = Type::False;
         return true;
     }
     if(readIndex+4 <= readSize && !strncmp(readBuffer+readIndex, "null", 4)){
         readIndex += 4;
-        value->type = typeNull;
+        value->type = Type::Null;
         return true;
     }
     return false;
@@ -908,19 +908,19 @@ const char* Json::stringify()
     char s[0x100];
 
     switch(type){
-        case typeNull:
+        case Type::Null:
             stringification = "null";
             break;
 
-        case typeTrue:
+        case Type::True:
             stringification = "true";
             break;
 
-        case typeFalse:
+        case Type::False:
             stringification = "false";
             break;
 
-        case typeString:
+        case Type::String:
             stringification  = '"';
             for(n = 0; string[n]; n++){
                 switch(string[n]){
@@ -938,12 +938,12 @@ const char* Json::stringify()
             stringification += '"';
             break;
 
-        case typeNumber:
+        case Type::Number:
             sprintf(s, "%.14g", number);
             stringification = s;
             break;
 
-        case typeObject:
+        case Type::Object:
             stringification = '{';
             n = 0;
             N = objects.size();
@@ -963,7 +963,7 @@ const char* Json::stringify()
             stringification += '}';
             break;
 
-        case typeArray:
+        case Type::Array:
             stringification = "[";
             for(size_t n = 0; n < items.size(); n++){
                 stringification += items[n]->stringify();
