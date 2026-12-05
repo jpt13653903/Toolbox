@@ -1,0 +1,35 @@
+# Example Gerber2PDF script
+output     : Output
+page_size  : extents
+silent_exit: true
+warnings   : false
+
+styles:
+  copper:  &copper  { colour: [  0, 128,   0] }
+  mask:    &mask    { colour: [135, 157, 175, 200] }
+  outline: &outline { colour: [  0,   0,   0] }
+
+pages:
+  - name: Top
+    layers:
+      - { file: top_copper.grb     , style: copper  }
+      - { file: top_solder_mask.grb, style: mask    }
+      - { file: board_outline.grb  , style: outline }
+
+  - name  : Bottom
+    mirror: true
+    layers:
+      - file : bottom_copper.grb
+        <<   : *copper
+      - file : board_outline.grb
+        <<   : *outline
+
+  - top_silk.grb
+  - bottom_silk.grb
+
+notes: |
+  Literal block scalar,
+    keeping line breaks.
+summary: >-
+  Folded block scalar,
+  joined into one line.

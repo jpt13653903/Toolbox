@@ -10,6 +10,7 @@ License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at http://mozilla.org/MPL/2.0/.
 ==============================================================================*/
 
+#include "General.h"
 #include "JSON.h"
 //------------------------------------------------------------------------------
 
@@ -44,7 +45,7 @@ void operator+= (std::string& s, uint16_t character){ s += (uint32_t)character; 
 
 Json::Json()
 {
-    type   = typeNull;
+    type   = Type::Null;
     string = "";
     number = 0;
 }
@@ -52,7 +53,7 @@ Json::Json()
 
 Json::Json(Json& value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -61,7 +62,7 @@ Json::Json(Json& value)
 
 Json::Json(const char* value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -70,7 +71,7 @@ Json::Json(const char* value)
 
 Json::Json(int value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -79,7 +80,7 @@ Json::Json(int value)
 
 Json::Json(unsigned value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -88,7 +89,7 @@ Json::Json(unsigned value)
 
 Json::Json(double value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -97,7 +98,7 @@ Json::Json(double value)
 
 Json::Json(bool value)
 {
-    type    = typeNull;
+    type    = Type::Null;
     string  = "";
     number  = 0;
     operator=(value);
@@ -115,17 +116,13 @@ void Json::clear()
     string = "";
     number = 0;
 
-    for(
-        auto object = objects.begin();
-        object != objects.end();
-        object++
-    ) delete object->second;
+    for(auto& [key, value]: objects) delete value;
     objects.clear();
 
-    for(size_t n = 0; n < items.size(); n++) delete items[n];
+    for(auto& item: items) delete item;
     items.clear();
 
-    type = typeNull;
+    type = Type::Null;
 }
 //------------------------------------------------------------------------------
 
@@ -135,29 +132,27 @@ void Json::operator=(Json& value)
     type = value.type;
 
     switch(value.type){
-        case typeNull:
-        case typeTrue:
-        case typeFalse:
+        case Type::Null:
+        case Type::True:
+        case Type::False:
             break;
 
-        case typeString:
+        case Type::String:
             string = value.string;
             break;
 
-        case typeNumber:
+        case Type::Number:
             number = value.number;
             break;
 
-        case typeObject:
-            for(
-                auto object = value.objects.begin();
-                object != value.objects.end();
-                object++
-            ) addOrUpdate(object->first.c_str(), *(object->second));
+        case Type::Object:
+            for(auto& [key, value]: value.objects)
+                addOrUpdate(key.c_str(), *(value));
             break;
 
-        case typeArray:
-            for(size_t n = 0; n < value.items.size(); n++) append(*(value.items[n]));
+        case Type::Array:
+            for(auto& item: value.items)
+                append(*(item));
             break;
 
         default:
@@ -169,7 +164,7 @@ void Json::operator=(Json& value)
 void Json::operator=(const char* value)
 {
     clear();
-    type   = typeString;
+    type   = Type::String;
     string = value;
 }
 //------------------------------------------------------------------------------
@@ -177,7 +172,7 @@ void Json::operator=(const char* value)
 void Json::operator=(int value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -185,7 +180,7 @@ void Json::operator=(int value)
 void Json::operator=(unsigned value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -193,7 +188,7 @@ void Json::operator=(unsigned value)
 void Json::operator=(double value)
 {
     clear();
-    type   = typeNumber;
+    type   = Type::Number;
     number = value;
 }
 //------------------------------------------------------------------------------
@@ -201,14 +196,14 @@ void Json::operator=(double value)
 void Json::operator=(bool value)
 {
     clear();
-    if(value) type = typeTrue;
-    else      type = typeFalse;
+    if(value) type = Type::True;
+    else      type = Type::False;
 }
 //------------------------------------------------------------------------------
 
 Json* Json::addOrUpdate(Json& value)
 {
-    if(value.type == typeObject){
+    if(value.type == Type::Object){
         for(auto& [name, object]: value.objects)
             addOrUpdate(name.c_str(), *(object));
     }else{
@@ -220,7 +215,7 @@ Json* Json::addOrUpdate(Json& value)
 
 Json* Json::addOrUpdate(const char* name, Json& value)
 {
-    type = typeObject;
+    type = Type::Object;
 
     Json* json = operator[](name);
     if(json) return json->addOrUpdate(value);
@@ -281,11 +276,11 @@ Json* Json::operator[] (const char* name)
 void Json::append(Json& value)
 {
     // if the array is empty, add any existing object as the first item in the array
-    if(items.empty() && type != typeNull && type != typeArray){
+    if(items.empty() && type != Type::Null && type != Type::Array){
         Json* item = new Json(*this);
         items.push_back(item);
     }
-    type = typeArray;
+    type = Type::Array;
 
     Json* item = new Json(value);
     items.push_back(item);
@@ -331,9 +326,9 @@ Json* Json::operator[] (int index)
 
 void Json::readError(const char* message)
 {
-    static bool firstError = true;
-    if(firstError) error("JSON error on line %u:\n  %s", readLine, message);
-    firstError = false;
+    if(readErrorReported) return;
+    error("JSON error on line %u:\n  %s", readLine, message);
+    readErrorReported = true;
 }
 //------------------------------------------------------------------------------
 
@@ -600,7 +595,7 @@ bool Json::readString(std::string* value)
 bool Json::readString(Json* value)
 {
     if(readString(&(value->string))){
-        value->type = typeString;
+        value->type = Type::String;
         return true;
     }
     return false;
@@ -635,28 +630,14 @@ bool Json::readNumber(Json* value)
     readSpace();
     if(readIndex >= readSize) return false;
 
-    if(readIndex+8 <= readSize && !strncmp(readBuffer+readIndex, "Infinity", 8)){
-        readIndex += 8;
-        value->type   = typeNumber;
-        value->number = 1.0/0.0;
-        return true;
-    }
-    if(readIndex+9 <= readSize && !strncmp(readBuffer+readIndex, "-Infinity", 9)){
-        readIndex += 9;
-        value->type   = typeNumber;
-        value->number = -1.0/0.0;
-        return true;
-    }
     if(readIndex+3 <= readSize && !strncmp(readBuffer+readIndex, "NaN", 3)){
         readIndex += 3;
-        value->type   = typeNumber;
-        value->number = 0.0/0.0;
+        value->type   = Type::Number;
+        value->number = NAN;
         return true;
     }
 
-    bool sign         = false;
-    bool exponentSign = false;
-
+    bool sign = false;
     if(readBuffer[readIndex] == '-'){
         sign = true;
         readIndex++;
@@ -667,6 +648,13 @@ bool Json::readNumber(Json* value)
         if(readIndex >= readSize) return false;
     }
 
+    if(readIndex+8 <= readSize && !strncmp(readBuffer+readIndex, "Infinity", 8)){
+        readIndex += 8;
+        value->type   = Type::Number;
+        value->number = sign ? -INFINITY : INFINITY;
+        return true;
+    }
+
     if((readBuffer[readIndex] <  '0' || readBuffer[readIndex] > '9') &&
             readBuffer[readIndex] != '.' ){
         if(sign) readError("Incomplete number");
@@ -675,12 +663,12 @@ bool Json::readNumber(Json* value)
 
     if(readIndex+2 <= readSize && !strncmp(readBuffer+readIndex, "0x", 2)){
         readIndex += 2;
-        value->type = typeNumber;
+        value->type = Type::Number;
         return readHexadecimal(value, sign);
     }
     if(readIndex+2 <= readSize && !strncmp(readBuffer+readIndex, "0X", 2)){
         readIndex += 2;
-        value->type = typeNumber;
+        value->type = Type::Number;
         return readHexadecimal(value, sign);
     }
 
@@ -716,14 +704,17 @@ bool Json::readNumber(Json* value)
         }
     }
 
-    if(readBuffer[readIndex] == 'e' || readBuffer[readIndex] == 'e'){
+    bool exponentSign = false;
+    if(readBuffer[readIndex] == 'e' || readBuffer[readIndex] == 'E'){
         readIndex++;
         if(readIndex >= readSize){
             readError("Incomplete number");
             return false;
         }
-        if(readBuffer[readIndex] == '-' || readBuffer[readIndex] == '+'){
+        if(readBuffer[readIndex] == '-'){
             exponentSign = true;
+            readIndex++;
+        }else if(readBuffer[readIndex] == '+'){
             readIndex++;
         }
         if(readIndex >= readSize){
@@ -748,6 +739,8 @@ bool Json::readNumber(Json* value)
 
 bool Json::readObject(Json* objectList)
 {
+    int readStart = readIndex;
+
     readSpace();
     if(readIndex >= readSize) return false;
 
@@ -755,7 +748,7 @@ bool Json::readObject(Json* objectList)
     readIndex++;
 
     objectList->clear();
-    objectList->type = typeObject;
+    objectList->type = Type::Object;
 
     std::string name;
 
@@ -769,21 +762,30 @@ bool Json::readObject(Json* objectList)
         if(!readString(&name)){
             if(!readIdentifier(&name)){
                 readError("String or Identifier expected");
+                readIndex = readStart;
                 return false;
             }
         }
         readSpace();
         if(readBuffer[readIndex] != ':'){
             readError("\":\" expected");
+            readIndex = readStart;
             return false;
         }
         readIndex++;
         if(readIndex >= readSize){
             readError("Incomplete object");
+            readIndex = readStart;
+            return false;
+        }
+        if((*objectList)[name.c_str()]){
+            readError(("Duplicate key \"" + name + "\"").c_str());
+            readIndex = readStart;
             return false;
         }
         if(!readValue(objectList->addOrUpdate(name.c_str()))){
             readError("Value expected");
+            readIndex = readStart;
             return false;
         }
         readSpace();
@@ -793,6 +795,7 @@ bool Json::readObject(Json* objectList)
         }
         if(readIndex >= readSize || readBuffer[readIndex] != ','){
             readError("\",\" expected");
+            readIndex = readStart;
             return false;
         }
         readIndex++;
@@ -803,12 +806,15 @@ bool Json::readObject(Json* objectList)
         }
     }
     readError("Incomplete object");
+    readIndex = readStart;
     return false;
 }
 //------------------------------------------------------------------------------
 
 bool Json::readArray(Json* objectList)
 {
+    int readStart = readIndex;
+
     readSpace();
     if(readIndex >= readSize) return false;
 
@@ -816,7 +822,7 @@ bool Json::readArray(Json* objectList)
     readIndex++;
 
     objectList->clear();
-    objectList->type = typeArray;
+    objectList->type = Type::Array;
 
     Json value;
 
@@ -829,6 +835,7 @@ bool Json::readArray(Json* objectList)
     while(readIndex < readSize){
         if(!readValue(&value)){
             readError("Value expected");
+            readIndex = readStart;
             return false;
         }
         objectList->append(value);
@@ -840,6 +847,7 @@ bool Json::readArray(Json* objectList)
         readSpace();
         if(readIndex >= readSize || readBuffer[readIndex] != ','){
             readError("\",\" expected");
+            readIndex = readStart;
             return false;
         }
         readIndex++;
@@ -849,7 +857,8 @@ bool Json::readArray(Json* objectList)
             return true;
         }
     }
-    readError("Incomplete object");
+    readError("Incomplete array");
+    readIndex = readStart;
     return false;
 }
 //------------------------------------------------------------------------------
@@ -866,17 +875,17 @@ bool Json::readValue(Json* value)
 
     if(readIndex+4 <= readSize && !strncmp(readBuffer+readIndex, "true", 4)){
         readIndex += 4;
-        value->type = typeTrue;
+        value->type = Type::True;
         return true;
     }
     if(readIndex+5 <= readSize && !strncmp(readBuffer+readIndex, "false", 5)){
         readIndex += 5;
-        value->type = typeFalse;
+        value->type = Type::False;
         return true;
     }
     if(readIndex+4 <= readSize && !strncmp(readBuffer+readIndex, "null", 4)){
         readIndex += 4;
-        value->type = typeNull;
+        value->type = Type::Null;
         return true;
     }
     return false;
@@ -890,9 +899,10 @@ bool Json::parse(const char* json, unsigned length)
     if(length) readSize = length;
     else       readSize = strlen(json);
 
-    readLine   = 1;
-    readIndex  = 0;
-    readBuffer = json;
+    readLine          = 1;
+    readIndex         = 0;
+    readBuffer        = json;
+    readErrorReported = false;
 
     if(!readValue(this)){
         readError("Cannot parse JSON file");
@@ -904,23 +914,23 @@ bool Json::parse(const char* json, unsigned length)
 
 const char* Json::stringify()
 {
-    int  n, N;
+    int  n;
     char s[0x100];
 
     switch(type){
-        case typeNull:
+        case Type::Null:
             stringification = "null";
             break;
 
-        case typeTrue:
+        case Type::True:
             stringification = "true";
             break;
 
-        case typeFalse:
+        case Type::False:
             stringification = "false";
             break;
 
-        case typeString:
+        case Type::String:
             stringification  = '"';
             for(n = 0; string[n]; n++){
                 switch(string[n]){
@@ -938,39 +948,38 @@ const char* Json::stringify()
             stringification += '"';
             break;
 
-        case typeNumber:
+        case Type::Number:
             sprintf(s, "%.14g", number);
             stringification = s;
             break;
 
-        case typeObject:
+        case Type::Object: {
             stringification = '{';
-            n = 0;
-            N = objects.size();
-            for(
-                auto object = objects.begin();
-                object != objects.end();
-                object++
-            ){
+            bool first = true;
+            for(auto& [key, value]: objects){
+                if(!first) stringification += ",";
                 stringification += '"';
-                stringification += object->first;
+                stringification += key;
                 stringification += '"';
                 stringification += ':';
-                stringification += object->second->stringify();
-                n++;
-                if(n < N) stringification += ",";
+                stringification += value->stringify();
+                first = false;
             }
             stringification += '}';
             break;
+        }
 
-        case typeArray:
+        case Type::Array: {
             stringification = "[";
-            for(size_t n = 0; n < items.size(); n++){
-                stringification += items[n]->stringify();
-                if(n < items.size()-1) stringification += ",";
+            bool first = true;
+            for(auto& item: items){
+                if(!first) stringification += ",";
+                stringification += item->stringify();
+                first = false;
             }
             stringification += "]";
             break;
+        }
 
         default:
             break;
