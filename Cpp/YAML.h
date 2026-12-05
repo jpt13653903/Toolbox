@@ -7,34 +7,28 @@ This file is part of a library
 This Source Code Form is subject to the terms of the Mozilla Public
 License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at http://mozilla.org/MPL/2.0/.
-==============================================================================*/
+================================================================================
 
-// API-compatible YAML counterpart of the Json class.
-//
-// Supported subset of YAML 1.2:
-// - Block mappings and sequences (including compact "- key: value" entries)
-// - Flow mappings and sequences ({...} and [...]), which also makes most
-//   JSON documents valid input
-// - Plain, single-quoted and double-quoted scalars, including multi-line
-//   folding and the full set of double-quoted escape sequences
-// - Literal (|) and folded (>) block scalars, with chomping (+ -) and
-//   indentation indicators
-// - Comments, anchors (&name), aliases (*name) and merge keys (<<)
-// - An optional "---" document start and "..." document end marker
-// - Core-schema resolution of plain scalars: null, ~, true, false,
-//   decimal, 0x hexadecimal and 0o octal numbers, .inf and .nan
-//
-// Not supported (reported as errors):
-// - Tags (!tag, !!str, etc.)
-// - Complex keys ("? key") and collections or aliases used as keys
-// - Single-pair mappings inside flow sequences ([key: value])
-// - Multiple documents in one stream
-//
-// Other differences from the Json class:
-// - Duplicate keys are reported as errors, instead of the last one winning.
-// - Each call to parse() reports its own first error, with line and column.
-// - stringify() writes block-style YAML (2-space indentation), not JSON.
-//------------------------------------------------------------------------------
+Supported subset of YAML 1.2:
+
+- Block mappings and sequences (including compact "- key: value" entries)
+- Flow mappings and sequences ({...} and [...])
+- Plain, single-quoted and double-quoted scalars, including multi-line
+  folding and the full set of double-quoted escape sequences
+- Literal (|) and folded (>) block scalars, with chomping (+ -) and
+  indentation indicators
+- Comments, anchors (&name), aliases (*name) and merge keys (<<)
+- An optional "---" document start and "..." document end marker
+- Core-schema resolution of plain scalars: null, ~, true, false,
+  decimal, 0x hexadecimal and 0o octal numbers, .inf and .nan
+
+Not supported (reported as errors):
+
+- Tags (!tag, !!str, etc.)
+- Complex keys ("? key") and collections or aliases used as keys
+- Single-pair mappings inside flow sequences ([key: value])
+- Multiple documents in one stream
+------------------------------------------------------------------------------*/
 
 #ifndef YAML_h
 #define YAML_h
@@ -45,9 +39,6 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #include <vector>
 //------------------------------------------------------------------------------
 
-#include "General.h"
-//------------------------------------------------------------------------------
-
 class Yaml{
     public: // Object type
         enum class Type{
@@ -55,7 +46,7 @@ class Yaml{
             String, Number,
             Object, Array,
         } type;
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     public: // Base types
         std::string string;
@@ -67,7 +58,7 @@ class Yaml{
         void operator= (unsigned    value);
         void operator= (double      value);
         void operator= (bool        value);
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     public: // Object-related functions
         std::map<std::string, Yaml*> objects;
@@ -91,7 +82,7 @@ class Yaml{
 
         // Cannot return a reference, because it could be null (i.e. not in the list)
         Yaml* operator[] (const char* name);
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     public: // Array-related functions
         std::vector<Yaml*> items;
@@ -108,7 +99,7 @@ class Yaml{
 
         // Cannot return a reference, because it could be null (i.e. not in the array)
         Yaml* operator[] (int index);
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     private: // Private stuff
         std::string stringification; // Used to return from Stringify()
@@ -116,33 +107,33 @@ class Yaml{
         void writeScalar    (std::string& out, bool flow = false);
         void writeValue     (std::string& out, int indent, bool afterDash);
         void writeCollection(std::string& out, int indent, bool skipFirstIndent);
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     private: // Parser
         const char* readBuffer;
         unsigned    readSize;
         unsigned    readIndex;
         unsigned    readLine;
-        unsigned    readLineStart;      // Buffer index of the start of the current line
+        unsigned    readLineStart;
         bool        readErrorReported;
 
-        std::map<std::string, Yaml*> anchors; // Copies of anchored nodes
+        std::map<std::string, Yaml*> anchors;
 
         void readError(const char* message);
 
-        char readChar  (unsigned offset = 0); // Returns 0 beyond the end of the buffer
-        int  readColumn();                    // Zero-based
+        char readChar  (unsigned offset = 0);
+        int  readColumn();
 
-        bool readAtMarker       (const char* marker); // "---" or "..." in column 0
-        bool readAtEnd          ();                   // End of buffer or document marker
+        bool readAtMarker       (const char* marker);
+        bool readAtEnd          ();
         bool readAtSequenceEntry();
-        bool readLookingAtKey   ();                   // Block context implicit key ahead
+        bool readLookingAtKey   ();
 
         void readNewLine      ();
         void readInlineSpace  ();
         void readComment      ();
-        bool readBlankLines   (); // From the start of a line to the next content
-        bool readToNextContent(); // From the end of a value to the next content
+        bool readBlankLines   ();
+        bool readToNextContent();
         void readFlowSpace    ();
 
         bool readProperties    (std::string* anchor, bool flow);
@@ -166,7 +157,7 @@ class Yaml{
         bool readFlowSequence (Yaml* sequence);
         bool readMerges       (Yaml* map, std::vector<Yaml*>& merges);
         bool readDocument     ();
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     public:
         Yaml();

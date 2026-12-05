@@ -196,14 +196,38 @@ bool testJSON5()
 }
 //------------------------------------------------------------------------------
 
+bool testErrors()
+{
+    start("Testing error reporting (the errors below are expected)");
+
+    const char* invalid[] = {
+        "{ a 1 }",                // Missing ":"
+        "{ a:",                   // Incomplete object
+        "{ a: 1, a: 2 }",         // Duplicate key
+        "{ a: }",                 // Missing value
+        "{ a: 1 b: 2 }",          // Missing ","
+        "{ a: \"open\n, b: 2 }",  // Unterminated string
+        "{ a: [1, 2,\nb: 3 }"     // Unterminated array
+    };
+
+    for(auto text: invalid){
+        Json json;
+        assert(!json.parse(text), return false);
+    }
+
+    done(); return true;
+}
+//------------------------------------------------------------------------------
+
 int main()
 {
     setupTerminal();
 
     printf("\n\n");
-    if(!testBuild()) goto MainError;
-    if(!testLoad ()) goto MainError;
-    if(!testJSON5()) goto MainError;
+    if(!testBuild ()) goto MainError;
+    if(!testLoad  ()) goto MainError;
+    if(!testJSON5 ()) goto MainError;
+    if(!testErrors()) goto MainError;
 
     info(ANSI_FG_GREEN "All OK"); done();
     return 0;

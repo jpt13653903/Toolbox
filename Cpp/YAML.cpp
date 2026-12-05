@@ -10,16 +10,14 @@ License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at http://mozilla.org/MPL/2.0/.
 ==============================================================================*/
 
+#include "General.h"
 #include "YAML.h"
 //------------------------------------------------------------------------------
 
-// Character classes
-
 static bool isSpace(char c){ return c == ' '  || c == '\t'; }
 static bool isBreak(char c){ return c == '\n' || c == '\r'; }
-
-// Whitespace, line break or end of input (readChar returns 0 at the end)
 static bool isBlank(char c){ return c == 0 || isSpace(c) || isBreak(c); }
+//------------------------------------------------------------------------------
 
 static bool isFlowIndicator(char c)
 {
@@ -27,7 +25,6 @@ static bool isFlowIndicator(char c)
 }
 //------------------------------------------------------------------------------
 
-// Converts UTF-32 to UTF-8 and appends it to the string
 static void appendUtf8(std::string& s, uint32_t c)
 {
     if(c > 0x10FFFF) c = 0xFFFD; // Replacement character
@@ -50,84 +47,116 @@ static void appendUtf8(std::string& s, uint32_t c)
 }
 //------------------------------------------------------------------------------
 
-// Removes trailing spaces and tabs, but never below "keep" characters
 static void trimRight(std::string& s, size_t keep = 0)
 {
     while(s.size() > keep && isSpace(s.back())) s.pop_back();
 }
 //------------------------------------------------------------------------------
 
-// YAML 1.2 core schema numbers:
-// [-+]? ( \.[0-9]+ | [0-9]+ ( \.[0-9]* )? ) ( [eE] [-+]? [0-9]+ )?
-// 0x[0-9a-fA-F]+, 0o[0-7]+, [-+]? \.inf, \.nan
-static bool parseNumber(const std::string& text, double* result)
+static bool parseNumber(int base, const char* s, bool sign, double* result)
 {
-    const char* s = text.c_str();
-    const char* p = s;
+    double value = 0;
+    int    digit = 0;
 
-    if(text == ".nan" || text == ".NaN" || text == ".NAN"){
-        *result = NAN;
-        return true;
+    if(!s[0]) return false;
+
+    while(*s){
+        if     ('0' <= *s && *s <= '9') digit = *s - '0';
+        else if('a' <= *s && *s <= 'f') digit = *s - 'a' + 10;
+        else if('A' <= *s && *s <= 'F') digit = *s - 'A' + 10;
+        else return false;
+
+        if(digit >= base) return false;
+
+        value = value*base + digit;
+        s++;
     }
-
-    bool negative = false;
-    if(*p == '+' || *p == '-'){
-        negative = (*p == '-');
-        p++;
-    }
-    if(!strcmp(p, ".inf") || !strcmp(p, ".Inf") || !strcmp(p, ".INF")){
-        *result = negative ? -INFINITY : INFINITY;
-        return true;
-    }
-
-    if(s[0] == '0' && (s[1] == 'x' || s[1] == 'o')){
-        int    base  = (s[1] == 'x') ? 16 : 8;
-        double value = 0;
-
-        if(!s[2]) return false;
-
-        for(p = s+2; *p; p++){
-            int digit;
-            if     ('0' <= *p && *p <= '9') digit = *p - '0';
-            else if('a' <= *p && *p <= 'f') digit = *p - 'a' + 10;
-            else if('A' <= *p && *p <= 'F') digit = *p - 'A' + 10;
-            else return false;
-
-            if(digit >= base) return false;
-            value = base*value + digit;
-        }
-        *result = value;
-        return true;
-    }
-
-    p = s;
-    if(*p == '+' || *p == '-') p++;
-
-    int integerDigits  = 0;
-    int fractionDigits = 0;
-
-    while('0' <= *p && *p <= '9'){ p++; integerDigits++; }
-    if(*p == '.'){
-        p++;
-        while('0' <= *p && *p <= '9'){ p++; fractionDigits++; }
-    }
-    if(!integerDigits && !fractionDigits) return false;
-
-    if(*p == 'e' || *p == 'E'){
-        p++;
-        if(*p == '+' || *p == '-') p++;
-        if(*p < '0' || *p > '9') return false;
-        while('0' <= *p && *p <= '9') p++;
-    }
-    if(*p) return false;
-
-    // Note: strtod uses the decimal point of the current C locale
-    *result = strtod(s, 0);
+    *result = value;
     return true;
 }
 //------------------------------------------------------------------------------
 
-// Assigns the core-schema type of a plain (unquoted) scalar
+static bool parseNumber(const std::string& text, double* result)
+{
+    const char* s = text.c_str();
+
+    if(!strcmp(s, ".nan") || !strcmp(s, ".NaN") || !strcmp(s, ".NAN")){
+        *result = NAN;
+        return true;
+    }
+
+    bool sign = false;
+    if(*s == '-'){
+        sign = true;
+        s++;
+    }else if(*s == '+'){
+        s++;
+    }
+
+    if(!strcmp(s, ".inf") || !strcmp(s, ".Inf") || !strcmp(s, ".INF")){
+        *result = sign ? -INFINITY : INFINITY;
+        return true;
+    }
+
+    if(s[0] == '0'){
+        switch(s[1]){
+            case 'o': return parseNumber( 8, s+2, sign, result);
+            case 'x': return parseNumber(16, s+2, sign, result);
+            default: break;
+        }
+    }
+    if(!s[0]) return true;
+    if(s[0] == '.' && s[1] == 0) return false;
+
+    double value    = 0;
+    double fraction = 0;
+    double exponent = 0;
+
+    while(*s){
+        if(*s < '0' || *s > '9') break;
+        value = 10.0*value + (*s - '0');
+        s++;
+    }
+
+    if(*s == '.'){
+        s++;
+        fraction = 0.1;
+        while(*s){
+            if(*s < '0' || *s > '9') break;
+            value += fraction * (*s - '0');
+            fraction /= 10.0;
+            s++;
+        }
+    }
+
+    bool exponentSign = false;
+    if(*s == 'e' || *s == 'E'){
+        s++;
+        if(!s[0]) return false;
+        if(*s == '-'){
+            exponentSign = true;
+            s++;
+        }else if(*s == '+'){
+            s++;
+        }
+        if(!s[0]) return false;
+        while(*s){
+            if(*s < '0' || *s > '9') break;
+            exponent = 10.0*exponent + (*s - '0');
+            s++;
+        }
+    }
+    if(s[0]) return false;
+
+    if(exponentSign)    exponent *= -1.0;
+    if(exponent != 0.0) value    *= pow(10.0, exponent);
+    if(sign)            value    *= -1.0;
+
+    *result = value;
+    return true;
+}
+//------------------------------------------------------------------------------
+
 static void resolvePlain(Yaml* value, const std::string& text)
 {
     value->clear();
@@ -232,14 +261,10 @@ void Yaml::clear()
     string = "";
     number = 0;
 
-    for(
-        auto object = objects.begin();
-        object != objects.end();
-        object++
-    ) delete object->second;
+    for(auto& [key, value]: objects) delete value;
     objects.clear();
 
-    for(size_t n = 0; n < items.size(); n++) delete items[n];
+    for(auto& item: items) delete item;
     items.clear();
 
     type = Type::Null;
@@ -268,15 +293,13 @@ void Yaml::operator=(Yaml& value)
             break;
 
         case Type::Object:
-            for(
-                auto object = value.objects.begin();
-                object != value.objects.end();
-                object++
-            ) addOrUpdate(object->first.c_str(), *(object->second));
+            for(auto& [key, value]: value.objects)
+                addOrUpdate(key.c_str(), *(value));
             break;
 
         case Type::Array:
-            for(size_t n = 0; n < value.items.size(); n++) append(*(value.items[n]));
+            for(auto& item: value.items)
+                append(*(item));
             break;
 
         default:
@@ -448,14 +471,11 @@ Yaml* Yaml::operator[] (int index)
 }
 //------------------------------------------------------------------------------
 
-// Parser: low-level helpers
-//------------------------------------------------------------------------------
-
 void Yaml::readError(const char* message)
 {
     if(readErrorReported) return;
-    readErrorReported = true;
     error("YAML error on line %u, column %d:\n  %s", readLine, readColumn()+1, message);
+    readErrorReported = true;
 }
 //------------------------------------------------------------------------------
 
@@ -545,15 +565,12 @@ void Yaml::readInlineSpace()
 }
 //------------------------------------------------------------------------------
 
-// Skips to the end of the line (not consuming the line break)
 void Yaml::readComment()
 {
     while(readIndex < readSize && !isBreak(readChar())) readIndex++;
 }
 //------------------------------------------------------------------------------
 
-// Starting at the beginning of a line, skips empty and comment-only lines and
-// stops at the first content character, so that readColumn() is its indent.
 bool Yaml::readBlankLines()
 {
     while(readIndex < readSize){
@@ -579,8 +596,6 @@ bool Yaml::readBlankLines()
 }
 //------------------------------------------------------------------------------
 
-// After a value: allows trailing space and a comment, requires the end of the
-// line, and then moves to the next content line.
 bool Yaml::readToNextContent()
 {
     readInlineSpace();
@@ -596,7 +611,6 @@ bool Yaml::readToNextContent()
 }
 //------------------------------------------------------------------------------
 
-// Inside flow collections, line breaks and comments are whitespace
 void Yaml::readFlowSpace()
 {
     while(readIndex < readSize){
@@ -607,9 +621,6 @@ void Yaml::readFlowSpace()
         else return;
     }
 }
-//------------------------------------------------------------------------------
-
-// Parser: anchors and aliases
 //------------------------------------------------------------------------------
 
 bool Yaml::readProperties(std::string* anchor, bool flow)
@@ -679,9 +690,6 @@ bool Yaml::readAlias(Yaml* value)
 }
 //------------------------------------------------------------------------------
 
-// Parser: scalars
-//------------------------------------------------------------------------------
-
 bool Yaml::readHexEscape(int digits, uint32_t* value)
 {
     *value = 0;
@@ -703,8 +711,6 @@ bool Yaml::readHexEscape(int digits, uint32_t* value)
 }
 //------------------------------------------------------------------------------
 
-// Single- or double-quoted scalar, starting at the quote.  Line breaks are
-// folded: one break becomes a space, n breaks become n-1 newlines.
 bool Yaml::readQuoted(std::string* value)
 {
     char     quote     = readChar();
@@ -822,8 +828,6 @@ bool Yaml::readQuoted(std::string* value)
 }
 //------------------------------------------------------------------------------
 
-// One line of a block-context plain scalar, appended to "value".  Stops at the
-// end of the line, at ": " and at " #".
 void Yaml::readPlainLine(std::string* value)
 {
     unsigned start = readIndex;
@@ -840,8 +844,6 @@ void Yaml::readPlainLine(std::string* value)
 }
 //------------------------------------------------------------------------------
 
-// Block-context plain scalar, which may continue on following lines that are
-// indented more than the parent node.
 bool Yaml::readPlainBlock(Yaml* value, int parentIndent)
 {
     char c = readChar();
@@ -883,8 +885,6 @@ bool Yaml::readPlainBlock(Yaml* value, int parentIndent)
 }
 //------------------------------------------------------------------------------
 
-// Flow-context plain scalar.  Also stops at flow indicators, and may continue
-// on following lines.
 void Yaml::readPlainFlow(std::string* value)
 {
     value->clear();
@@ -928,7 +928,6 @@ void Yaml::readPlainFlow(std::string* value)
 }
 //------------------------------------------------------------------------------
 
-// Literal (|) or folded (>) block scalar, starting at the indicator
 bool Yaml::readBlockScalar(Yaml* value, int parentIndent)
 {
     bool folded = (readChar() == '>');
@@ -1004,8 +1003,6 @@ bool Yaml::readBlockScalar(Yaml* value, int parentIndent)
             body += lines[n];
         }
     }else{
-        // Line breaks between two "normal" lines become spaces; empty lines
-        // become newlines; more-indented lines keep their line breaks.
         bool first        = true;
         bool previousMore = false;
         int  empty        = 0;
@@ -1038,7 +1035,7 @@ bool Yaml::readBlockScalar(Yaml* value, int parentIndent)
     if(chomping == '+'){
         if(content && finalBreak) body += '\n';
         body.append(trailing, '\n');
-    }else if(chomping != '-'){ // Clip
+    }else if(chomping != '-'){
         if(content && finalBreak) body += '\n';
     }
 
@@ -1050,15 +1047,6 @@ bool Yaml::readBlockScalar(Yaml* value, int parentIndent)
 }
 //------------------------------------------------------------------------------
 
-// Parser: block collections
-//------------------------------------------------------------------------------
-
-// A node in block context, positioned just after "key:", "- ", "---" or at
-// the start of the document.  On success, the position is at the next content
-// line (or the end).
-// - parentIndent:           indent of the enclosing collection (-1 for root)
-// - compact:                whether a sequence or mapping may start on this line
-// - sequenceAtParentIndent: allows "key:\n- item" (sequence at the key's indent)
 bool Yaml::readBlockNode(Yaml* value, int parentIndent, bool compact, bool sequenceAtParentIndent)
 {
     readInlineSpace();
@@ -1069,7 +1057,6 @@ bool Yaml::readBlockNode(Yaml* value, int parentIndent, bool compact, bool seque
     bool result = true;
 
     if(readIndex >= readSize || isBreak(readChar()) || readChar() == '#'){
-        // The value starts on a following line (or is empty)
         if(!readToNextContent()) return false;
 
         if(readAtEnd()){
@@ -1240,9 +1227,6 @@ bool Yaml::readBlockSequence(Yaml* sequence, int indent)
 }
 //------------------------------------------------------------------------------
 
-// Merge keys (<<): keys from the merged mapping(s) are added only where the
-// mapping does not already have them; earlier mappings in a list take
-// precedence over later ones.
 bool Yaml::readMerges(Yaml* map, std::vector<Yaml*>& merges)
 {
     for(auto merge: merges){
@@ -1266,9 +1250,6 @@ bool Yaml::readMerges(Yaml* map, std::vector<Yaml*>& merges)
     }
     return true;
 }
-//------------------------------------------------------------------------------
-
-// Parser: flow collections
 //------------------------------------------------------------------------------
 
 bool Yaml::readFlowNode(Yaml* value)
@@ -1447,9 +1428,6 @@ bool Yaml::readFlowMapping(Yaml* map)
 }
 //------------------------------------------------------------------------------
 
-// Parser: document
-//------------------------------------------------------------------------------
-
 bool Yaml::readDocument()
 {
     // Byte order mark
@@ -1494,9 +1472,9 @@ bool Yaml::parse(const char* yaml, unsigned length)
     if(length) readSize = length;
     else       readSize = strlen(yaml);
 
-    readBuffer        = yaml;
-    readIndex         = 0;
     readLine          = 1;
+    readIndex         = 0;
+    readBuffer        = yaml;
     readLineStart     = 0;
     readErrorReported = false;
 
@@ -1510,11 +1488,6 @@ bool Yaml::parse(const char* yaml, unsigned length)
 }
 //------------------------------------------------------------------------------
 
-// Emitter
-//------------------------------------------------------------------------------
-
-// Whether a string can be written without quotes and still read back as the
-// same string
 static bool isPlainSafe(const std::string& s, bool flow)
 {
     if(s.empty()) return false;
@@ -1603,7 +1576,6 @@ void Yaml::writeScalar(std::string& out, bool flow)
 }
 //------------------------------------------------------------------------------
 
-// Writes the value after "key:" or "-" (which the caller has written)
 void Yaml::writeValue(std::string& out, int indent, bool afterDash)
 {
     bool collection = (type == Type::Object && !objects.empty()) ||

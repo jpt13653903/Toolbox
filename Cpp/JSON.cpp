@@ -10,6 +10,7 @@ License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at http://mozilla.org/MPL/2.0/.
 ==============================================================================*/
 
+#include "General.h"
 #include "JSON.h"
 //------------------------------------------------------------------------------
 
@@ -115,14 +116,10 @@ void Json::clear()
     string = "";
     number = 0;
 
-    for(
-        auto object = objects.begin();
-        object != objects.end();
-        object++
-    ) delete object->second;
+    for(auto& [key, value]: objects) delete value;
     objects.clear();
 
-    for(size_t n = 0; n < items.size(); n++) delete items[n];
+    for(auto& item: items) delete item;
     items.clear();
 
     type = Type::Null;
@@ -149,15 +146,13 @@ void Json::operator=(Json& value)
             break;
 
         case Type::Object:
-            for(
-                auto object = value.objects.begin();
-                object != value.objects.end();
-                object++
-            ) addOrUpdate(object->first.c_str(), *(object->second));
+            for(auto& [key, value]: value.objects)
+                addOrUpdate(key.c_str(), *(value));
             break;
 
         case Type::Array:
-            for(size_t n = 0; n < value.items.size(); n++) append(*(value.items[n]));
+            for(auto& item: value.items)
+                append(*(item));
             break;
 
         default:
@@ -331,9 +326,9 @@ Json* Json::operator[] (int index)
 
 void Json::readError(const char* message)
 {
-    static bool firstError = true;
-    if(firstError) error("JSON error on line %u:\n  %s", readLine, message);
-    firstError = false;
+    if(readErrorReported) return;
+    error("JSON error on line %u:\n  %s", readLine, message);
+    readErrorReported = true;
 }
 //------------------------------------------------------------------------------
 
@@ -635,28 +630,14 @@ bool Json::readNumber(Json* value)
     readSpace();
     if(readIndex >= readSize) return false;
 
-    if(readIndex+8 <= readSize && !strncmp(readBuffer+readIndex, "Infinity", 8)){
-        readIndex += 8;
-        value->type   = Type::Number;
-        value->number = 1.0/0.0;
-        return true;
-    }
-    if(readIndex+9 <= readSize && !strncmp(readBuffer+readIndex, "-Infinity", 9)){
-        readIndex += 9;
-        value->type   = Type::Number;
-        value->number = -1.0/0.0;
-        return true;
-    }
     if(readIndex+3 <= readSize && !strncmp(readBuffer+readIndex, "NaN", 3)){
         readIndex += 3;
         value->type   = Type::Number;
-        value->number = 0.0/0.0;
+        value->number = NAN;
         return true;
     }
 
-    bool sign         = false;
-    bool exponentSign = false;
-
+    bool sign = false;
     if(readBuffer[readIndex] == '-'){
         sign = true;
         readIndex++;
@@ -665,6 +646,13 @@ bool Json::readNumber(Json* value)
         sign = false;
         readIndex++;
         if(readIndex >= readSize) return false;
+    }
+
+    if(readIndex+8 <= readSize && !strncmp(readBuffer+readIndex, "Infinity", 8)){
+        readIndex += 8;
+        value->type   = Type::Number;
+        value->number = sign ? -INFINITY : INFINITY;
+        return true;
     }
 
     if((readBuffer[readIndex] <  '0' || readBuffer[readIndex] > '9') &&
@@ -716,14 +704,17 @@ bool Json::readNumber(Json* value)
         }
     }
 
-    if(readBuffer[readIndex] == 'e' || readBuffer[readIndex] == 'e'){
+    bool exponentSign = false;
+    if(readBuffer[readIndex] == 'e' || readBuffer[readIndex] == 'E'){
         readIndex++;
         if(readIndex >= readSize){
             readError("Incomplete number");
             return false;
         }
-        if(readBuffer[readIndex] == '-' || readBuffer[readIndex] == '+'){
+        if(readBuffer[readIndex] == '-'){
             exponentSign = true;
+            readIndex++;
+        }else if(readBuffer[readIndex] == '+'){
             readIndex++;
         }
         if(readIndex >= readSize){
@@ -748,6 +739,8 @@ bool Json::readNumber(Json* value)
 
 bool Json::readObject(Json* objectList)
 {
+    int readStart = readIndex;
+
     readSpace();
     if(readIndex >= readSize) return false;
 
@@ -769,21 +762,30 @@ bool Json::readObject(Json* objectList)
         if(!readString(&name)){
             if(!readIdentifier(&name)){
                 readError("String or Identifier expected");
+                readIndex = readStart;
                 return false;
             }
         }
         readSpace();
         if(readBuffer[readIndex] != ':'){
             readError("\":\" expected");
+            readIndex = readStart;
             return false;
         }
         readIndex++;
         if(readIndex >= readSize){
             readError("Incomplete object");
+            readIndex = readStart;
+            return false;
+        }
+        if((*objectList)[name.c_str()]){
+            readError(("Duplicate key \"" + name + "\"").c_str());
+            readIndex = readStart;
             return false;
         }
         if(!readValue(objectList->addOrUpdate(name.c_str()))){
             readError("Value expected");
+            readIndex = readStart;
             return false;
         }
         readSpace();
@@ -793,6 +795,7 @@ bool Json::readObject(Json* objectList)
         }
         if(readIndex >= readSize || readBuffer[readIndex] != ','){
             readError("\",\" expected");
+            readIndex = readStart;
             return false;
         }
         readIndex++;
@@ -803,12 +806,15 @@ bool Json::readObject(Json* objectList)
         }
     }
     readError("Incomplete object");
+    readIndex = readStart;
     return false;
 }
 //------------------------------------------------------------------------------
 
 bool Json::readArray(Json* objectList)
 {
+    int readStart = readIndex;
+
     readSpace();
     if(readIndex >= readSize) return false;
 
@@ -829,6 +835,7 @@ bool Json::readArray(Json* objectList)
     while(readIndex < readSize){
         if(!readValue(&value)){
             readError("Value expected");
+            readIndex = readStart;
             return false;
         }
         objectList->append(value);
@@ -840,6 +847,7 @@ bool Json::readArray(Json* objectList)
         readSpace();
         if(readIndex >= readSize || readBuffer[readIndex] != ','){
             readError("\",\" expected");
+            readIndex = readStart;
             return false;
         }
         readIndex++;
@@ -849,7 +857,8 @@ bool Json::readArray(Json* objectList)
             return true;
         }
     }
-    readError("Incomplete object");
+    readError("Incomplete array");
+    readIndex = readStart;
     return false;
 }
 //------------------------------------------------------------------------------
@@ -890,9 +899,10 @@ bool Json::parse(const char* json, unsigned length)
     if(length) readSize = length;
     else       readSize = strlen(json);
 
-    readLine   = 1;
-    readIndex  = 0;
-    readBuffer = json;
+    readLine          = 1;
+    readIndex         = 0;
+    readBuffer        = json;
+    readErrorReported = false;
 
     if(!readValue(this)){
         readError("Cannot parse JSON file");
@@ -904,7 +914,7 @@ bool Json::parse(const char* json, unsigned length)
 
 const char* Json::stringify()
 {
-    int  n, N;
+    int  n;
     char s[0x100];
 
     switch(type){
@@ -943,34 +953,33 @@ const char* Json::stringify()
             stringification = s;
             break;
 
-        case Type::Object:
+        case Type::Object: {
             stringification = '{';
-            n = 0;
-            N = objects.size();
-            for(
-                auto object = objects.begin();
-                object != objects.end();
-                object++
-            ){
+            bool first = true;
+            for(auto& [key, value]: objects){
+                if(!first) stringification += ",";
                 stringification += '"';
-                stringification += object->first;
+                stringification += key;
                 stringification += '"';
                 stringification += ':';
-                stringification += object->second->stringify();
-                n++;
-                if(n < N) stringification += ",";
+                stringification += value->stringify();
+                first = false;
             }
             stringification += '}';
             break;
+        }
 
-        case Type::Array:
+        case Type::Array: {
             stringification = "[";
-            for(size_t n = 0; n < items.size(); n++){
-                stringification += items[n]->stringify();
-                if(n < items.size()-1) stringification += ",";
+            bool first = true;
+            for(auto& item: items){
+                if(!first) stringification += ",";
+                stringification += item->stringify();
+                first = false;
             }
             stringification += "]";
             break;
+        }
 
         default:
             break;

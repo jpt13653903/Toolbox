@@ -18,9 +18,6 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #include <vector>
 //------------------------------------------------------------------------------
 
-#include "General.h"
-//------------------------------------------------------------------------------
-
 class Json{
     public: // Object type
         enum class Type{
@@ -28,7 +25,7 @@ class Json{
             String, Number,
             Object, Array,
         } type;
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     public: // Base types
         std::string string;
@@ -40,7 +37,7 @@ class Json{
         void operator= (unsigned    value);
         void operator= (double      value);
         void operator= (bool        value);
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     public: // Object-related functions
         std::map<std::string, Json*> objects;
@@ -64,7 +61,7 @@ class Json{
 
         // Cannot return a reference, because it could be null (i.e. not in the list)
         Json* operator[] (const char* name);
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     public: // Array-related functions
         std::vector<Json*> items;
@@ -81,17 +78,18 @@ class Json{
 
         // Cannot return a reference, because it could be null (i.e. not in the array)
         Json* operator[] (int index);
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     private: // Private stuff
         std::string stringification; // Used to return from Stringify()
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     private: // Parser
         const char* readBuffer;
         unsigned    readLine;
         unsigned    readSize;
         unsigned    readIndex;
+        bool        readErrorReported = false;
 
         void readError(const char* message);
         void readSpace();
@@ -110,7 +108,7 @@ class Json{
         bool readObject     (Json* objectList);
         bool readArray      (Json* objectList);
         bool readValue      (Json* value);
-//------------------------------------------------------------------------------
+    //--------------------------------------------------------------------------
 
     public:
         Json();
