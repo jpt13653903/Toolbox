@@ -1,5 +1,10 @@
+.vs
+.vscode
+*.bak
 *.swp
+~*
 
-**/bin/*
-**/obj/*
+obj
+lib
 
+compile_commands.json
