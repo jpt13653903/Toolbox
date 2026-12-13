@@ -37,15 +37,13 @@
 
 #define warning(...) do {                                      \
     printf(ANSI_FG_YELLOW "Warning: " ANSI_RESET __VA_ARGS__); \
-    printf(ANSI_FG_BRIGHT_BLACK " [%s +%d \"%s(...)\"]\n"      \
-           ANSI_RESET, __FILE__, __LINE__, __func__);          \
+    printf(ANSI_RESET "\n");                                   \
     fflush(stdout);                                            \
 }while(0)
 
 #define error(...) do {                                          \
     printf(ANSI_FG_BRIGHT_RED "Error: " ANSI_RESET __VA_ARGS__); \
-    printf(ANSI_FG_BRIGHT_BLACK " [%s +%d \"%s(...)\"]\n"        \
-           ANSI_RESET, __FILE__, __LINE__, __func__);            \
+    printf(ANSI_RESET "\n");                                     \
     fflush(stdout);                                              \
 }while(0)
 
