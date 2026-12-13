@@ -16,7 +16,7 @@
 #include <string.h>
 #include <memory>
 
-#include "fancy_print_macros.h"
+#include "FancyPrint.h"
 #include "FileWrapper.h"
 #include "Unicode.h"
 //------------------------------------------------------------------------------

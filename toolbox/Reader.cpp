@@ -14,7 +14,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 #include <string.h>
 
-#include "fancy_print_macros.h"
+#include "FancyPrint.h"
 #include "Unicode.h"
 //------------------------------------------------------------------------------
 

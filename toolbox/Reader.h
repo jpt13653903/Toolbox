@@ -14,8 +14,8 @@ column for error messages, and returns 0 when peeking outside the buffer, so
 that the parsers do not need their own bounds checks.
 ------------------------------------------------------------------------------*/
 
-#ifndef Reader_h
-#define Reader_h
+#ifndef toolbox_Reader_h
+#define toolbox_Reader_h
 //------------------------------------------------------------------------------
 
 #include <stddef.h>

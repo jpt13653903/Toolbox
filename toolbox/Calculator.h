@@ -9,8 +9,8 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#ifndef Calculator_h
-#define Calculator_h
+#ifndef toolbox_Calculator_h
+#define toolbox_Calculator_h
 //------------------------------------------------------------------------------
 
 #include <map>

@@ -27,8 +27,8 @@ between formats, e.g.
     printf("%s", yaml.stringify());
 ------------------------------------------------------------------------------*/
 
-#ifndef DataTree_h
-#define DataTree_h
+#ifndef toolbox_DataTree_h
+#define toolbox_DataTree_h
 //------------------------------------------------------------------------------
 
 #include <map>

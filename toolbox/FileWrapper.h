@@ -9,8 +9,8 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#ifndef FileWrapper_h
-#define FileWrapper_h
+#ifndef toolbox_FileWrapper_h
+#define toolbox_FileWrapper_h
 //------------------------------------------------------------------------------
 
 #include <string>

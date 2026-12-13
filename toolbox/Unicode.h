@@ -16,8 +16,8 @@
 // value.  Code points above U+10FFFF are replaced with U+FFFD.
 //------------------------------------------------------------------------------
 
-#ifndef Unicode_h
-#define Unicode_h
+#ifndef toolbox_Unicode_h
+#define toolbox_Unicode_h
 //------------------------------------------------------------------------------
 
 #include <string>

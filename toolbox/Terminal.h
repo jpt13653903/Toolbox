@@ -9,8 +9,8 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#ifndef Terminal_h
-#define Terminal_h
+#ifndef toolbox_Terminal_h
+#define toolbox_Terminal_h
 //------------------------------------------------------------------------------
 
 #define ANSI_RESET             "\e[0m"

@@ -13,7 +13,7 @@
 #define test_h
 //------------------------------------------------------------------------------
 
-#include "toolbox/fancy_print_macros.h"
+#include "toolbox/FancyPrint.h"
 //------------------------------------------------------------------------------
 
 void start(const char* message)

@@ -9,8 +9,8 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#ifndef Platform_h
-#define Platform_h
+#ifndef toolbox_Platform_h
+#define toolbox_Platform_h
 //------------------------------------------------------------------------------
 
 #if (defined __WIN32 ) || \

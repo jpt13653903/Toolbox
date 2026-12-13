@@ -9,8 +9,8 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#ifndef fancy_print_macros_h
-#define fancy_print_macros_h
+#ifndef toolbox_FancyPrint_h
+#define toolbox_FancyPrint_h
 //------------------------------------------------------------------------------
 
 #include <stdio.h>

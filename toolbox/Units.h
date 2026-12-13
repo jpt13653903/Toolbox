@@ -9,8 +9,8 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#ifndef Units_h
-#define Units_h
+#ifndef toolbox_Units_h
+#define toolbox_Units_h
 //------------------------------------------------------------------------------
 
 #include <stdint.h>
