@@ -52,6 +52,9 @@ namespace toolbox{
     // Setup the Windows terminal to handle ANSI escape sequences,
     // use UTF-8 encoding, etc.
     void setup_terminal();
+
+    // "Press Enter to continue..."
+    void pause();
 }
 //------------------------------------------------------------------------------
 
