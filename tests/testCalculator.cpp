@@ -23,7 +23,7 @@ bool calculate(const char* expression, double expected)
 {
     double result = calc.calculate(expression);
     info("  %s = %g", expression, result);
-    assert(result == expected, return false);
+    check(result == expected, return false);
     return true;
 }
 //------------------------------------------------------------------------------
@@ -79,7 +79,7 @@ bool tree_view(const char* expression, const char* expected)
     calc.build_tree(expression);
     calc.show_tree (tree);
     info("%s\n%s", expression, tree.c_str());
-    assert(tree == expected, return false);
+    check(tree == expected, return false);
     return true;
 }
 //------------------------------------------------------------------------------

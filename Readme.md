@@ -45,9 +45,9 @@ All library source is in the [toolbox](toolbox) folder.
       syntactically identical to `printf`, but automatically add colours
       and more information relating to the current file, line number and
       function name.  `debug` only prints when `DEBUG` is defined.
-    - Defines an `assert(condition, ...)` macro that prints the failed
+    - Defines a `check(condition, ...)` macro that prints the failed
       condition, file, line and function name, and then executes the
-      optional trailing statement (e.g. `assert(x > 0, return false)`).
+      optional trailing statement (e.g. `check(x > 0, return false)`).
 - **JSON.cpp**
     - Abstraction for reading, manipulating and generating JSON strings.
       It supports parsing of [JSON5] strings, but stringifies to normal JSON.

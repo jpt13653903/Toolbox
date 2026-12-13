@@ -79,7 +79,7 @@ bool test_path_creation()
 
     FileWrapper file;
 
-    assert(file.write_all("testOutput/A/B/C/D/E/file.txt", (const uint8_t*)"Hello World!\n"), return false);
+    check(file.write_all("testOutput/A/B/C/D/E/file.txt", (const uint8_t*)"Hello World!\n"), return false);
 
     done(); return true;
 }

@@ -97,13 +97,13 @@ bool test_to_utf8()
     string result;
 
     for(auto& c: utf32) if(c) result += to_utf8(c);
-    assert(result == utf8, return false);
+    check(result == utf8, return false);
 
     result = to_utf8(utf16);
-    assert(result == utf8, return false);
+    check(result == utf8, return false);
 
     result = to_utf8(utf32);
-    assert(result == utf8, return false);
+    check(result == utf8, return false);
 
     done(); return true;
 }
@@ -116,13 +116,13 @@ bool test_to_utf16()
     u16string result;
 
     for(auto& c: utf32) if(c) result += to_utf16(c);
-    assert(result == utf16, return false);
+    check(result == utf16, return false);
 
     result = to_utf16(utf8);
-    assert(result == utf16, return false);
+    check(result == utf16, return false);
 
     result = to_utf16(utf32);
-    assert(result == utf16, return false);
+    check(result == utf16, return false);
 
     done(); return true;
 }
@@ -135,10 +135,10 @@ bool test_to_utf32()
     u32string result;
 
     result = to_utf32(utf8);
-    assert(result == utf32, return false);
+    check(result == utf32, return false);
 
     result = to_utf32(utf16);
-    assert(result == utf32, return false);
+    check(result == utf32, return false);
 
     done(); return true;
 }
@@ -149,23 +149,23 @@ bool test_edge_cases()
     start("Testing edge cases");
 
     // U+0000 is a character like any other
-    assert(to_utf8(U'\0') == string(1, '\0'), return false);
-    assert(to_utf32(std::string_view("a\0b", 3)) == u32string(U"a\0b", 3), return false);
+    check(to_utf8(U'\0') == string(1, '\0'), return false);
+    check(to_utf32(std::string_view("a\0b", 3)) == u32string(U"a\0b", 3), return false);
 
     // Code points above U+10FFFF are replaced with U+FFFD
-    assert(to_utf8 ((char32_t)0x110000) == "\xEF\xBF\xBD", return false);
-    assert(to_utf16((char32_t)0x110000) == u"\xFFFD",      return false);
+    check(to_utf8 ((char32_t)0x110000) == "\xEF\xBF\xBD", return false);
+    check(to_utf16((char32_t)0x110000) == u"\xFFFD",      return false);
 
     // Truncated UTF-8 decodes byte by byte
-    assert(to_utf32("a\xF0\x9F") == U"a\xF0\x9F", return false);
+    check(to_utf32("a\xF0\x9F") == U"a\xF0\x9F", return false);
 
     // A lone surrogate at the end of UTF-16 is kept as is
-    assert(to_utf32(u"a\xD83D") == U"a\xD83D", return false);
+    check(to_utf32(u"a\xD83D") == U"a\xD83D", return false);
 
     // Results do not share a buffer
-    assert(to_utf8(U'a') + to_utf8(U'b') == "ab", return false);
+    check(to_utf8(U'a') + to_utf8(U'b') == "ab", return false);
 
-    assert(to_upper_case("hello, γειά") == "HELLO, ΓΕΙΆ", return false);
+    check(to_upper_case("hello, γειά") == "HELLO, ΓΕΙΆ", return false);
 
     done(); return true;
 }

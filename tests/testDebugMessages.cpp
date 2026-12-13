@@ -24,11 +24,11 @@ bool test_debug_messages()
     info   ("Testing info %d"   , 123);
     warning("Testing warning %d", 123);
     error  ("Testing error %d"  , 123);
-    assert (true );
-    assert (true , printf("This should never print\n"));
-    assert (false);
-    assert (false, info("Do something about the failed assertion"));
-    assert (!strcmp("foo", "bar"));
+    check  (true );
+    check  (true , printf("This should never print\n"));
+    check  (false);
+    check  (false, info("Do something about the failed check"));
+    check  (!strcmp("foo", "bar"));
 
     error("Testing get_error_string(): \"%s\"", get_error_string(123));
 

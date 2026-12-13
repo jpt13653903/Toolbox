@@ -44,7 +44,7 @@ bool test_build()
     info("json[\"MyArray\"] = %s", my_array       ->stringify());
 
     info("json = %s", json.stringify());
-    assert(!strcmp(json.stringify(),
+    check(!strcmp(json.stringify(),
         "{"
             "\"MyArray\":[0,1,2,3,4,5,6,7,8,9],"
             "\"Number\":789.456,"
@@ -63,7 +63,7 @@ bool test_build()
     json.add_or_update("string", string);
 
     info("json = %s", json.stringify());
-    assert(!strcmp(json.stringify(),
+    check(!strcmp(json.stringify(),
         "{"
             "\"MyArray\":[0,1,2,3,4,5,6,7,8,9],"
             "\"Number\":789.456,"
@@ -104,7 +104,7 @@ bool test_load()
     delete[] buffer;
 
     info("json = %s", json.stringify());
-    assert(!strcmp(json.stringify(),
+    check(!strcmp(json.stringify(),
         "{"
             "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
             "\"number\":123.456,"
@@ -144,7 +144,7 @@ bool test_load()
     info("Updating with: %s", new_json.stringify());
     json.add_or_update(new_json);
     info("After update: %s", json.stringify());
-    assert(!strcmp(json.stringify(),
+    check(!strcmp(json.stringify(),
         "{"
             "\"array\":[1,2,3,4],"
             "\"number\":123.456,"
@@ -196,7 +196,7 @@ bool test_json5()
     delete[] buffer;
 
     info("json = %s", json.stringify());
-    assert(!strcmp(json.stringify(),
+    check(!strcmp(json.stringify(),
         "{"
             "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
             "\"number\":123.456,"
@@ -241,13 +241,13 @@ bool test_errors()
 
     for(auto text: invalid){
         Json json;
-        assert(!json.parse(text), return false);
+        check(!json.parse(text), return false);
     }
 
     // Not an error: as in JavaScript, a duplicate key replaces the earlier value
     Json json;
-    assert(json.parse("{ a: [1, 2], a: 3 }"), return false);
-    assert(!strcmp(json.stringify(), "{\"a\":3}"), return false);
+    check(json.parse("{ a: [1, 2], a: 3 }"), return false);
+    check(!strcmp(json.stringify(), "{\"a\":3}"), return false);
 
     done(); return true;
 }
@@ -361,7 +361,7 @@ bool test_json5_names()
         {"{\xED\xA0\x80:1}",               0}, // UTF-8 encoded surrogate
         {"{\xF5\x80\x80\x80:1}",           0}, // Beyond U+10FFFF
     };
-    assert(!check_documents(tests, sizeof(tests)/sizeof(*tests)), return false);
+    check(!check_documents(tests, sizeof(tests)/sizeof(*tests)), return false);
 
     done(); return true;
 }
@@ -460,7 +460,7 @@ bool test_json5_strings()
             failures++;
         }
     }
-    assert(!failures, return false);
+    check(!failures, return false);
 
     done(); return true;
 }
@@ -534,7 +534,7 @@ bool test_json5_numbers()
         {"NaNa",                  0},
         {"123abc",                0},
     };
-    assert(!check_documents(tests, sizeof(tests)/sizeof(*tests)), return false);
+    check(!check_documents(tests, sizeof(tests)/sizeof(*tests)), return false);
 
     // Values that stringify cannot write as JSON5, so check them directly
     struct Special{ const char* input; double expected; };
@@ -550,13 +550,13 @@ bool test_json5_numbers()
     };
     for(auto& test: specials){
         Json json;
-        assert(json.parse(test.input), return false);
-        assert(json.type == Json::Type::Number, return false);
+        check(json.parse(test.input), return false);
+        check(json.type == Json::Type::Number, return false);
         if(isnan(test.expected)){
-            assert(isnan(json.number), return false);
+            check(isnan(json.number), return false);
         }else{
-            assert(json.number == test.expected, return false);
-            assert(signbit(json.number) == signbit(test.expected), return false);
+            check(json.number == test.expected, return false);
+            check(signbit(json.number) == signbit(test.expected), return false);
         }
     }
 
@@ -615,7 +615,7 @@ bool test_json5_documents()
         {"\xC2" "1",                     0}, // Invalid UTF-8
         {"1 \xE2\x80",                   0},
     };
-    assert(!check_documents(tests, sizeof(tests)/sizeof(*tests)), return false);
+    check(!check_documents(tests, sizeof(tests)/sizeof(*tests)), return false);
 
     done(); return true;
 }

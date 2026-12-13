@@ -26,9 +26,9 @@ bool test_load()
     start("Testing loading XML files");
 
     Xml xml;
-    assert(xml.load("Resources/XML.xml"), return false);
+    check(xml.load("Resources/XML.xml"), return false);
 
-    assert(xml.save("testOutput/XML.xml"), return false);
+    check(xml.save("testOutput/XML.xml"), return false);
 
     done(); return true;
 }
@@ -95,8 +95,8 @@ bool test_build()
         xml.end();
     xml.end();
 
-    assert(xml.save("testOutput/Build.xml"), return false);
-    assert(xml.load("testOutput/Build.xml"), return false);
+    check(xml.save("testOutput/Build.xml"), return false);
+    check(xml.load("testOutput/Build.xml"), return false);
 
     done(); return true;
 }
@@ -122,33 +122,33 @@ bool test_entities()
         xml.attribute("Special", special);
         xml.content  (special);
     xml.end();
-    assert(xml.save("testOutput/Entities.xml"), return false);
+    check(xml.save("testOutput/Entities.xml"), return false);
 
     // The references must be written in full, including the ";"
     FileWrapper file;
     std::unique_ptr<uint8_t[]> saved(file.read_all("testOutput/Entities.xml"));
-    assert(saved, return false);
-    assert(strstr((const char*)saved.get(),
+    check(saved, return false);
+    check(strstr((const char*)saved.get(),
         "&lt;tag attr=&quot;a &amp; b&quot; other=&apos;c&apos;&gt;"), return false);
 
     // ...and resolved again when loading
     Xml loaded;
-    assert(loaded.load("testOutput/Entities.xml"), return false);
+    check(loaded.load("testOutput/Entities.xml"), return false);
     // save() puts the content on its own line, so it gains a trailing "\n"
-    assert(loaded.root->content.starts_with(special), return false);
-    assert(loaded.find_attribute(loaded.root, "Special")->value == special, return false);
+    check(loaded.root->content.starts_with(special), return false);
+    check(loaded.find_attribute(loaded.root, "Special")->value == special, return false);
 
     // Files written by older versions, without the ";", must still load
-    assert(load_text(&loaded, "testOutput/Legacy.xml",
+    check(load_text(&loaded, "testOutput/Legacy.xml",
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
         "<Document>&lt&amp&gt</Document>"), return false);
-    assert(loaded.root->content == "<&>", return false);
+    check(loaded.root->content == "<&>", return false);
 
     // Unknown references are kept as is
-    assert(load_text(&loaded, "testOutput/Unknown.xml",
+    check(load_text(&loaded, "testOutput/Unknown.xml",
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
         "<Document>a &copy; b</Document>"), return false);
-    assert(loaded.root->content == "a &copy; b", return false);
+    check(loaded.root->content == "a &copy; b", return false);
 
     done(); return true;
 }
@@ -169,9 +169,9 @@ bool test_errors()
 
     for(auto document: documents){
         Xml xml;
-        assert(!load_text(&xml, "testOutput/Error.xml",
+        check(!load_text(&xml, "testOutput/Error.xml",
                           (std::string(header) + document).c_str()), return false);
-        assert(!xml.root, return false); // Nothing partially loaded
+        check(!xml.root, return false); // Nothing partially loaded
     }
 
     done(); return true;
@@ -188,11 +188,11 @@ bool test_unicode_filename()
     xml.new_document("Document");
         xml.content("Γειά σου Κόσμε!");
     xml.end();
-    assert(xml.save(filename), return false);
+    check(xml.save(filename), return false);
 
     Xml loaded;
-    assert(loaded.load(filename), return false);
-    assert(loaded.root->content.starts_with("Γειά σου Κόσμε!"), return false);
+    check(loaded.load(filename), return false);
+    check(loaded.root->content.starts_with("Γειά σου Κόσμε!"), return false);
 
     done(); return true;
 }

@@ -51,7 +51,7 @@ static bool round_trip(Yaml* yaml)
         error("Cannot parse the stringified output");
         return false;
     }
-    assert(first == copy.stringify(), return false);
+    check(first == copy.stringify(), return false);
     return true;
 }
 //------------------------------------------------------------------------------
@@ -79,7 +79,7 @@ bool test_build()
     info("yaml[\"MyArray\"] = %s", my_array        ->stringify());
 
     info("yaml =\n%s", yaml.stringify());
-    assert(!strcmp(yaml.stringify(),
+    check(!strcmp(yaml.stringify(),
         "MyArray: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n"
         "Number: 789.456\n"
         "String: MyString\n"
@@ -100,7 +100,7 @@ bool test_load()
     if(!load("Resources/YAML.yaml", &yaml)) return false;
 
     info("yaml =\n%s", yaml.stringify());
-    assert(!strcmp(yaml.stringify(),
+    check(!strcmp(yaml.stringify(),
         "array: [one, two, three, four]\n"
         "number: 123.456\n"
         "object:\n"
@@ -139,7 +139,7 @@ bool test_load()
     info("Updating with:\n%s", new_yaml.stringify());
     yaml.add_or_update(new_yaml);
     info("After update:\n%s", yaml.stringify());
-    assert(!strcmp(yaml.stringify(),
+    check(!strcmp(yaml.stringify(),
         "array: [1, 2, 3, 4]\n"
         "number: 123.456\n"
         "object:\n"
@@ -174,19 +174,19 @@ bool test_script()
     info("yaml =\n%s", yaml.stringify());
 
     Yaml* pages = yaml["pages"];
-    assert(pages && pages->type == Yaml::Type::Array && pages->items.size() == 4, return false);
+    check(pages && pages->type == Yaml::Type::Array && pages->items.size() == 4, return false);
 
     Yaml* bottom = (*pages)[1];
-    assert((*bottom)["mirror"]->type == Yaml::Type::True, return false);
+    check((*bottom)["mirror"]->type == Yaml::Type::True, return false);
 
     Yaml* layer = (*(*bottom)["layers"])[0];
-    assert((*layer)["file"]->string == "bottom_copper.grb", return false);
-    assert((*(*layer)["colour"])[1]->number == 128, return false);
+    check((*layer)["file"]->string == "bottom_copper.grb", return false);
+    check((*(*layer)["colour"])[1]->number == 128, return false);
 
-    assert((*pages)[2]->string == "top_silk.grb", return false);
+    check((*pages)[2]->string == "top_silk.grb", return false);
 
-    assert(yaml["notes"  ]->string == "Literal block scalar,\n  keeping line breaks.\n", return false);
-    assert(yaml["summary"]->string == "Folded block scalar, joined into one line."      , return false);
+    check(yaml["notes"  ]->string == "Literal block scalar,\n  keeping line breaks.\n", return false);
+    check(yaml["summary"]->string == "Folded block scalar, joined into one line."      , return false);
 
     if(!round_trip(&yaml)) return false;
 
@@ -199,7 +199,7 @@ bool test_scalars()
     start("Testing core-schema scalar resolution");
 
     Yaml yaml;
-    assert(yaml.parse(
+    check(yaml.parse(
         "- ~\n"
         "- Null\n"
         "- TRUE\n"
@@ -216,18 +216,18 @@ bool test_scalars()
 
     info("yaml =\n%s", yaml.stringify());
 
-    assert(yaml[ 0]->type   == Yaml::Type::Null  , return false);
-    assert(yaml[ 1]->type   == Yaml::Type::Null  , return false);
-    assert(yaml[ 2]->type   == Yaml::Type::True  , return false);
-    assert(yaml[ 3]->type   == Yaml::Type::False , return false);
-    assert(yaml[ 4]->number == 31                , return false);
-    assert(yaml[ 5]->number == 15                , return false);
-    assert(yaml[ 6]->number == -150              , return false);
-    assert(isinf(yaml[7]->number)                , return false);
-    assert(yaml[ 8]->string == "yes"             , return false);
-    assert(yaml[ 9]->string == "0,128,0"         , return false);
-    assert(yaml[10]->string == "1.2.3"           , return false);
-    assert(yaml[11]->type   == Yaml::Type::String, return false);
+    check(yaml[ 0]->type   == Yaml::Type::Null  , return false);
+    check(yaml[ 1]->type   == Yaml::Type::Null  , return false);
+    check(yaml[ 2]->type   == Yaml::Type::True  , return false);
+    check(yaml[ 3]->type   == Yaml::Type::False , return false);
+    check(yaml[ 4]->number == 31                , return false);
+    check(yaml[ 5]->number == 15                , return false);
+    check(yaml[ 6]->number == -150              , return false);
+    check(isinf(yaml[7]->number)                , return false);
+    check(yaml[ 8]->string == "yes"             , return false);
+    check(yaml[ 9]->string == "0,128,0"         , return false);
+    check(yaml[10]->string == "1.2.3"           , return false);
+    check(yaml[11]->type   == Yaml::Type::String, return false);
 
     if(!round_trip(&yaml)) return false;
 
@@ -253,7 +253,7 @@ bool test_errors()
 
     for(auto text: invalid){
         Yaml yaml;
-        assert(!yaml.parse(text), return false);
+        check(!yaml.parse(text), return false);
     }
 
     done(); return true;
@@ -267,24 +267,24 @@ bool test_conversion()
     const char* source = "{\"a\":[1,2,{\"b\":true,\"c\":null}],\"d\":\"text\"}";
 
     Json json;
-    assert(json.parse(source), return false);
+    check(json.parse(source), return false);
 
     Yaml yaml;
     yaml = json;
     info("yaml =\n%s", yaml.stringify());
 
-    assert(yaml["a"]->type == Yaml::Type::Array && yaml["a"]->items.size() == 3, return false);
-    assert((*(*yaml["a"])[2])["b"]->type == Yaml::Type::True, return false);
-    assert((*(*yaml["a"])[2])["c"]->type == Yaml::Type::Null, return false);
-    assert(yaml["d"]->string == "text", return false);
+    check(yaml["a"]->type == Yaml::Type::Array && yaml["a"]->items.size() == 3, return false);
+    check((*(*yaml["a"])[2])["b"]->type == Yaml::Type::True, return false);
+    check((*(*yaml["a"])[2])["c"]->type == Yaml::Type::Null, return false);
+    check(yaml["d"]->string == "text", return false);
 
     Json back(yaml);
     info("back = %s", back.stringify());
-    assert(!strcmp(back.stringify(), source), return false);
+    check(!strcmp(back.stringify(), source), return false);
 
     // Self-assignment must leave the value intact
     back = back;
-    assert(!strcmp(back.stringify(), source), return false);
+    check(!strcmp(back.stringify(), source), return false);
 
     done(); return true;
 }
