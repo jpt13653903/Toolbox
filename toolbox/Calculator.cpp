@@ -10,6 +10,7 @@
 //==============================================================================
 
 #include <math.h>
+#include <stdint.h>
 #include <string>
 
 #include "Calculator.h"
