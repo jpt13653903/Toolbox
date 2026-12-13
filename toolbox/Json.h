@@ -9,8 +9,8 @@ License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at http://mozilla.org/MPL/2.0/.
 ==============================================================================*/
 
-#ifndef toolbox_JSON_h
-#define toolbox_JSON_h
+#ifndef toolbox_Json_h
+#define toolbox_Json_h
 //------------------------------------------------------------------------------
 
 #include "DataTree.h"

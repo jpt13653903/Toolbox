@@ -10,8 +10,8 @@
 //==============================================================================
 
 #include "test.h"
-#include "toolbox/JSON.h"
-#include "toolbox/YAML.h"
+#include "toolbox/Json.h"
+#include "toolbox/Yaml.h"
 #include "toolbox/FileWrapper.h"
 //------------------------------------------------------------------------------
 

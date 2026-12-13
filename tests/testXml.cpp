@@ -14,7 +14,7 @@
 #include <string.h>
 
 #include "test.h"
-#include "toolbox/XML.h"
+#include "toolbox/Xml.h"
 #include "toolbox/FileWrapper.h"
 //------------------------------------------------------------------------------
 

@@ -30,8 +30,8 @@ Not supported (reported as errors):
 - Multiple documents in one stream
 ------------------------------------------------------------------------------*/
 
-#ifndef toolbox_YAML_h
-#define toolbox_YAML_h
+#ifndef toolbox_Yaml_h
+#define toolbox_Yaml_h
 //------------------------------------------------------------------------------
 
 #include "DataTree.h"

@@ -1,9 +1,10 @@
-# The same content as JSON.json, written as YAML
+# Header comment
 string: "String with unicode...\u03A9..."
 wierd : "\\\"/\b\f\n\r\t and some more..."
 number: 123.456
-state1: true
+state1: true # Testing a line comment
 state2: false
+# Testing more line comments
 state3: null
 array : [ one, two, three, four ]
 object:
@@ -20,3 +21,4 @@ object:
     - four
   object : {}
   array2 : []
+  # Comment just before the end...

@@ -14,7 +14,7 @@
 #include <string.h>
 
 #include "test.h"
-#include "toolbox/JSON.h"
+#include "toolbox/Json.h"
 #include "toolbox/FileWrapper.h"
 //------------------------------------------------------------------------------
 

@@ -20,8 +20,8 @@
 // Illegal characters in names are replaced with underscores.
 //------------------------------------------------------------------------------
 
-#ifndef toolbox_XML_h
-#define toolbox_XML_h
+#ifndef toolbox_Xml_h
+#define toolbox_Xml_h
 //------------------------------------------------------------------------------
 
 #include <map>

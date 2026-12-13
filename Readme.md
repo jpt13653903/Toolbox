@@ -10,7 +10,7 @@ These instructions assume that this repo has been submoduled as
 - Add the repository root to the include path: `-Iexternal/toolbox`
 - Compile the library: `$(MAKE) -C external/toolbox` (uses C++20 by default)
 - Link with `-Lexternal/toolbox/lib -ltoolbox`
-- Include headers with the folder prefix, e.g. `#include "toolbox/JSON.h"`.
+- Include headers with the folder prefix, e.g. `#include "toolbox/Json.h"`.
 - Everything is in the `toolbox` namespace (e.g. `toolbox::Json`),
   except for everything in `General.cpp/h` and the Linux / macOS stand-ins for
   Windows API functions (`GetTickCount`, etc.).
@@ -48,15 +48,15 @@ All library source is in the [toolbox](toolbox) folder.
     - Defines a `check(condition, ...)` macro that prints the failed
       condition, file, line and function name, and then executes the
       optional trailing statement (e.g. `check(x > 0, return false)`).
-- **JSON.cpp**
+- **Json.cpp**
     - Abstraction for reading, manipulating and generating JSON strings.
       It supports parsing of [JSON5] strings, but stringifies to normal JSON.
-- **UTF\_Converter.cpp**
+- **Unicode.cpp**
     - Utility used to convert between UTF-8 (std::string),
       UTF-16 (std::u16string) and UTF-32 (std::u32string).
-- **XML.cpp**
+- **Xml.cpp**
     - Abstraction for reading and writing XML files.
-- **YAML.cpp**
+- **Yaml.cpp**
     - Abstraction for reading, manipulating and generating YAML strings.
       It supports a subset of [YAML v1.2].
 
