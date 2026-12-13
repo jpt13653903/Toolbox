@@ -93,12 +93,14 @@ namespace toolbox{
             // These functions make copies of the value
             // If the type is not "null" and not "Array", the current value becomes
             // the first item of the array and the provided "value" the second.
-            void append(const Derived& value);
-            void append(const char*    value);
-            void append(int            value);
-            void append(unsigned       value);
-            void append(double         value);
-            void append(bool           value);
+            // Returns a pointer to the new addition
+            Derived* append(); // Null
+            Derived* append(const Derived& value);
+            Derived* append(const char*    value);
+            Derived* append(int            value);
+            Derived* append(unsigned       value);
+            Derived* append(double         value);
+            Derived* append(bool           value);
 
             // Cannot return a reference, because it could be null (i.e. not in the array)
             Derived* operator[] (int index);

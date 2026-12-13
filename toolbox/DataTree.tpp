@@ -316,7 +316,7 @@ Derived* DataTree<Derived>::operator[] (const char* name)
 //--------------------------------------------------------------------------
 
 template<class Derived>
-void DataTree<Derived>::append(const Derived& value)
+Derived* DataTree<Derived>::append(const Derived& value)
 {
     // if the array is empty, add any existing object as the first item in the array
     if(items.empty() && type != Type::Null && type != Type::Array){
@@ -327,41 +327,49 @@ void DataTree<Derived>::append(const Derived& value)
 
     Derived* item = new Derived(value);
     items.push_back(item);
+    return item;
 }
 //--------------------------------------------------------------------------
 
 template<class Derived>
-void DataTree<Derived>::append(const char* value)
+Derived* DataTree<Derived>::append()
 {
-    Derived temp(value); append(temp);
+    Derived temp; return append(temp);
 }
 //--------------------------------------------------------------------------
 
 template<class Derived>
-void DataTree<Derived>::append(int value)
+Derived* DataTree<Derived>::append(const char* value)
 {
-    Derived temp(value); append(temp);
+    Derived temp(value); return append(temp);
 }
 //--------------------------------------------------------------------------
 
 template<class Derived>
-void DataTree<Derived>::append(unsigned value)
+Derived* DataTree<Derived>::append(int value)
 {
-    Derived temp(value); append(temp);
+    Derived temp(value); return append(temp);
 }
 //--------------------------------------------------------------------------
 
 template<class Derived>
-void DataTree<Derived>::append(double value)
+Derived* DataTree<Derived>::append(unsigned value)
 {
-    Derived temp(value); append(temp);
+    Derived temp(value); return append(temp);
 }
 //--------------------------------------------------------------------------
 
 template<class Derived>
-void DataTree<Derived>::append(bool value)
+Derived* DataTree<Derived>::append(double value)
 {
-    Derived temp(value); append(temp);
+    Derived temp(value); return append(temp);
+}
+//--------------------------------------------------------------------------
+
+template<class Derived>
+Derived* DataTree<Derived>::append(bool value)
+{
+    Derived temp(value); return append(temp);
 }
 //--------------------------------------------------------------------------
 
