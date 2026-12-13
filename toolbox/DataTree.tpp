@@ -217,6 +217,15 @@ void DataTree<Derived>::operator=(const char* value)
 //--------------------------------------------------------------------------
 
 template<class Derived>
+void DataTree<Derived>::operator=(const std::string& value)
+{
+    clear();
+    type   = Type::String;
+    string = value;
+}
+//--------------------------------------------------------------------------
+
+template<class Derived>
 void DataTree<Derived>::operator=(int value)
 {
     clear();
@@ -281,35 +290,8 @@ Derived* DataTree<Derived>::add_or_update(const char* name, const Derived& value
 //--------------------------------------------------------------------------
 
 template<class Derived>
-Derived* DataTree<Derived>::add_or_update(const char* name, const char* value)
-{
-    Derived temp(value); return add_or_update(name, temp);
-}
-//--------------------------------------------------------------------------
-
-template<class Derived>
-Derived* DataTree<Derived>::add_or_update(const char* name, int value)
-{
-    Derived temp(value); return add_or_update(name, temp);
-}
-//--------------------------------------------------------------------------
-
-template<class Derived>
-Derived* DataTree<Derived>::add_or_update(const char* name, unsigned value)
-{
-    Derived temp(value); return add_or_update(name, temp);
-}
-//--------------------------------------------------------------------------
-
-template<class Derived>
-Derived* DataTree<Derived>::add_or_update(const char* name, double value)
-{
-    Derived temp(value); return add_or_update(name, temp);
-}
-//--------------------------------------------------------------------------
-
-template<class Derived>
-Derived* DataTree<Derived>::add_or_update(const char* name, bool value)
+template<class Value>
+Derived* DataTree<Derived>::add_or_update(const char* name, const Value& value)
 {
     Derived temp(value); return add_or_update(name, temp);
 }

@@ -54,11 +54,12 @@ namespace toolbox{
             double      number = 0;
 
             // These functions make copies of the value
-            void operator= (const char* value);
-            void operator= (int         value);
-            void operator= (unsigned    value);
-            void operator= (double      value);
-            void operator= (bool        value);
+            void operator= (const char*        value);
+            void operator= (const std::string& value);
+            void operator= (int                value);
+            void operator= (unsigned           value);
+            void operator= (double             value);
+            void operator= (bool               value);
 
             // Deep copy of another tree, which may be of a different type
             template<class Other> void operator= (const DataTree<Other>& value);
@@ -75,14 +76,12 @@ namespace toolbox{
             // - If no "value" is provided, it either creates a new object with
             //   value "null", or returns the value of the current object.
             // - If no "name" is provided, the update operation is on the root object
-            Derived* add_or_update(                  const Derived& value);
-            Derived* add_or_update(const char* name, const Derived& value);
-            Derived* add_or_update(const char* name, const char*    value);
-            Derived* add_or_update(const char* name, int            value);
-            Derived* add_or_update(const char* name, unsigned       value);
-            Derived* add_or_update(const char* name, double         value);
-            Derived* add_or_update(const char* name, bool           value);
             Derived* add_or_update(const char* name);
+            Derived* add_or_update(const Derived& value);
+            Derived* add_or_update(const char* name, const Derived& value);
+
+            template<class Value>
+            Derived* add_or_update(const char* name, const Value& value);
 
             // Cannot return a reference, because it could be null (i.e. not in the list)
             Derived* operator[] (const char* name);
@@ -119,11 +118,12 @@ namespace toolbox{
 
         public:
             DataTree(){}
-            DataTree(const char* value){ operator=(value); }
-            DataTree(int         value){ operator=(value); }
-            DataTree(unsigned    value){ operator=(value); }
-            DataTree(double      value){ operator=(value); }
-            DataTree(bool        value){ operator=(value); }
+            DataTree(const char*        value){ operator=(value); }
+            DataTree(const std::string& value){ operator=(value); }
+            DataTree(int                value){ operator=(value); }
+            DataTree(unsigned           value){ operator=(value); }
+            DataTree(double             value){ operator=(value); }
+            DataTree(bool               value){ operator=(value); }
 
             // Deep copy of another tree, which may be of a different type
             template<class Other> DataTree(const DataTree<Other>& value){ operator=(value); }
