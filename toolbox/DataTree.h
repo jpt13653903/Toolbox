@@ -84,7 +84,7 @@ namespace toolbox{
             Derived* add_or_update(const char* name, const Value& value);
 
             // Cannot return a reference, because it could be null (i.e. not in the list)
-            Derived* operator[] (const char* name);
+            Derived* operator[] (const char* name) const;
         //----------------------------------------------------------------------
 
         public: // Array-related functions
@@ -103,7 +103,7 @@ namespace toolbox{
             Derived* append(bool           value);
 
             // Cannot return a reference, because it could be null (i.e. not in the array)
-            Derived* operator[] (int index);
+            Derived* operator[] (int index) const;
         //----------------------------------------------------------------------
 
         protected:

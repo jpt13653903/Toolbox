@@ -307,7 +307,7 @@ Derived* DataTree<Derived>::add_or_update(const char* name)
 //--------------------------------------------------------------------------
 
 template<class Derived>
-Derived* DataTree<Derived>::operator[] (const char* name)
+Derived* DataTree<Derived>::operator[] (const char* name) const
 {
     auto object = objects.find(name);
     if(object == objects.end()) return 0;
@@ -374,7 +374,7 @@ Derived* DataTree<Derived>::append(bool value)
 //--------------------------------------------------------------------------
 
 template<class Derived>
-Derived* DataTree<Derived>::operator[] (int index)
+Derived* DataTree<Derived>::operator[] (int index) const
 {
     if(index < 0 || (size_t)index >= items.size()) return 0;
     return items[index];
