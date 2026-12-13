@@ -34,7 +34,6 @@ between formats, e.g.
 #include <map>
 #include <string>
 #include <vector>
-
 #include <math.h>
 
 #include "Reader.h"

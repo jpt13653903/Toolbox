@@ -307,7 +307,6 @@ int main()
 
     MainError:
         fflush(stdout);
-        Sleep(100);
         done(); info(ANSI_FG_BRIGHT_RED "There were errors");
         return -1;
 }

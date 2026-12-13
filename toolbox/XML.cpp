@@ -9,15 +9,16 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
+#include "XML.h"
+//------------------------------------------------------------------------------
+
 #include <stdio.h>
 #include <string.h>
-
 #include <memory>
 
 #include "fancy_print_macros.h"
 #include "FileWrapper.h"
 #include "Unicode.h"
-#include "XML.h"
 //------------------------------------------------------------------------------
 
 using std::map;

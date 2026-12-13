@@ -10,9 +10,8 @@
 //==============================================================================
 
 #include <math.h>
-#include <string.h>
-
 #include <string>
+#include <string.h>
 
 #include "test.h"
 #include "toolbox/JSON.h"
@@ -641,7 +640,6 @@ int main()
 
     MainError:
         fflush(stdout);
-        Sleep(100);
         done(); info(ANSI_FG_BRIGHT_RED "There were errors");
         return -1;
 }

@@ -9,9 +9,11 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
+#include "Terminal.h"
+//------------------------------------------------------------------------------
+
 #include "Platform.h"
 #include "fancy_print_macros.h"
-#include "Terminal.h"
 //------------------------------------------------------------------------------
 
 namespace toolbox{

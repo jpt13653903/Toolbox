@@ -9,11 +9,13 @@ License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at http://mozilla.org/MPL/2.0/.
 ==============================================================================*/
 
+#include "Reader.h"
+//------------------------------------------------------------------------------
+
 #include <string.h>
 
 #include "fancy_print_macros.h"
 #include "Unicode.h"
-#include "Reader.h"
 //------------------------------------------------------------------------------
 
 using namespace toolbox;

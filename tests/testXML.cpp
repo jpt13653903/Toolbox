@@ -9,10 +9,9 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#include <string.h>
-
 #include <memory>
 #include <string>
+#include <string.h>
 
 #include "test.h"
 #include "toolbox/XML.h"
@@ -215,7 +214,6 @@ int main()
 
     MainError:
         fflush(stdout);
-        Sleep(100);
         done(); info(ANSI_FG_BRIGHT_RED "There were errors");
         return -1;
 }

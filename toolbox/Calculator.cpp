@@ -9,11 +9,12 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#include <math.h>
-#include <stdint.h>
-#include <string>
-
 #include "Calculator.h"
+//------------------------------------------------------------------------------
+
+#include <math.h>
+#include <string>
+#include <stdint.h>
 //------------------------------------------------------------------------------
 
 using std::string;
