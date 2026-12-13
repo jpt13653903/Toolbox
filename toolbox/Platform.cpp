@@ -43,16 +43,27 @@ namespace toolbox{
 }
 //------------------------------------------------------------------------------
 
-#ifndef WINVER
-    uint32_t GetTickCount(){
+#ifdef NIX
+    uint32_t GetTickCount()
+    {
         struct timespec now;
         if(clock_gettime(CLOCK_MONOTONIC, &now)) return 0;
         return now.tv_sec * 1000LL + now.tv_nsec / 1000000LL;
     }
-    uint64_t GetTickCount64(){
+    uint64_t GetTickCount64()
+    {
         struct timespec now;
         if(clock_gettime(CLOCK_MONOTONIC, &now)) return 0;
         return now.tv_sec * 1000LL + now.tv_nsec / 1000000LL;
+    }
+    //--------------------------------------------------------------------------
+
+    unsigned long GetCurrentDirectory(
+        unsigned long buffer_length,
+        char*         buffer
+    ){
+        if(!getcwd(buffer, buffer_length)) return 0;
+        return strlen(buffer);
     }
 #endif
 //------------------------------------------------------------------------------

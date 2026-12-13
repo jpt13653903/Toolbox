@@ -75,6 +75,7 @@
     #define  GetLastError() errno
     uint32_t GetTickCount();
     uint64_t GetTickCount64();
+    unsigned long GetCurrentDirectory(unsigned long buffer_length, char* buffer);
 #endif
 //------------------------------------------------------------------------------
 
