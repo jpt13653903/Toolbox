@@ -11,7 +11,7 @@
 
 #include "test.h"
 #include "toolbox/Platform.h"
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 //------------------------------------------------------------------------------
 
 using namespace toolbox;
@@ -19,7 +19,7 @@ using namespace toolbox;
 
 bool test_file_wrapper()
 {
-    start("FileWrapper Class");
+    start("File Class");
 
     #ifdef WINVER
         const  char  * file_name_utf8  =  "Resources/Lorem Ipsum.txt";
@@ -30,8 +30,8 @@ bool test_file_wrapper()
     #endif
 
     info("UTF-8 encoded file name...");
-    FileWrapper file;
-    if(!file.open(file_name_utf8, FileWrapper::Access::Read)){
+    File file;
+    if(!file.open(file_name_utf8, File::Access::Read)){
         error("Cannot open file \"%s\"", file_name_utf8);
         return false;
     }
@@ -48,13 +48,13 @@ bool test_file_wrapper()
 
     #ifdef WINVER
         info("UTF-16 encoded file name...");
-        if(!file.open(file_name_utf16, FileWrapper::Access::Read)){
+        if(!file.open(file_name_utf16, File::Access::Read)){
             error("Cannot open file \"%s\"", "Resources/Λορεμ Ιπσθμ.txt");
             return false;
         }
     #else
         info("Greek file name...");
-        if(!file.open(file_name_greek, FileWrapper::Access::Read)){
+        if(!file.open(file_name_greek, File::Access::Read)){
             error("Cannot open file \"%s\"", "Resources/Λορεμ Ιπσθμ.txt");
             return false;
         }
@@ -77,7 +77,7 @@ bool test_path_creation()
 {
     start("Path Creation");
 
-    FileWrapper file;
+    File file;
 
     check(file.write_all("testOutput/A/B/C/D/E/file.txt", (const uint8_t*)"Hello World!\n"), return false);
 

@@ -17,7 +17,7 @@
 #include <memory>
 
 #include "FancyPrint.h"
-#include "FileWrapper.h"
+#include "File.h"
 #include "Unicode.h"
 //------------------------------------------------------------------------------
 
@@ -476,7 +476,7 @@ bool Xml::save(const char* filename)
              "?>\n";
     save_entity(root);
 
-    FileWrapper file;
+    File file;
     bool result = file.write_all(filename, (const uint8_t*)buffer.data(), buffer.size());
 
     // Clear memory
@@ -777,7 +777,7 @@ bool Xml::load(const char* filename)
 {
     clear();
 
-    FileWrapper file;
+    File file;
     uint64_t    size;
     unique_ptr<uint8_t[]> data(file.read_all(filename, &size));
     if(!data) return false;

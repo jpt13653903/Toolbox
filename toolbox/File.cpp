@@ -9,7 +9,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#include "FileWrapper.h"
+#include "File.h"
 //------------------------------------------------------------------------------
 
 #include <vector>
@@ -35,19 +35,19 @@ using namespace toolbox;
 #endif
 //------------------------------------------------------------------------------
 
-FileWrapper::FileWrapper()
+File::File()
 {
     handle = INVALID_HANDLE_VALUE;
 }
 //------------------------------------------------------------------------------
 
-FileWrapper::~FileWrapper()
+File::~File()
 {
     close();
 }
 //------------------------------------------------------------------------------
 
-void FileWrapper::get_long_name(const wchar_t* filename, wstring& long_name)
+void File::get_long_name(const wchar_t* filename, wstring& long_name)
 {
     #ifdef WINVER
         // Extend the Path to use long names
@@ -64,7 +64,7 @@ void FileWrapper::get_long_name(const wchar_t* filename, wstring& long_name)
 }
 //------------------------------------------------------------------------------
 
-bool FileWrapper::open(const char* filename, Access access)
+bool File::open(const char* filename, Access access)
 {
     if(!filename || !filename[0]) return false;
 
@@ -97,7 +97,7 @@ bool FileWrapper::open(const char* filename, Access access)
 }
 //------------------------------------------------------------------------------
 
-bool FileWrapper::open(const wchar_t* filename, Access access)
+bool File::open(const wchar_t* filename, Access access)
 {
     #ifdef WINVER
         if(!filename || !filename[0]) return false;
@@ -170,7 +170,7 @@ bool FileWrapper::open(const wchar_t* filename, Access access)
 }
 //------------------------------------------------------------------------------
 
-void FileWrapper::close()
+void File::close()
 {
     #ifdef WINVER
         if(handle == INVALID_HANDLE_VALUE) return;
@@ -183,7 +183,7 @@ void FileWrapper::close()
 }
 //------------------------------------------------------------------------------
 
-uint64_t FileWrapper::get_size()
+uint64_t File::get_size()
 {
     if(handle == INVALID_HANDLE_VALUE) return 0;
 
@@ -205,7 +205,7 @@ uint64_t FileWrapper::get_size()
 }
 //------------------------------------------------------------------------------
 
-uint64_t FileWrapper::read(char* buffer, uint64_t must_read)
+uint64_t File::read(char* buffer, uint64_t must_read)
 {
     if(handle == INVALID_HANDLE_VALUE) return 0;
 
@@ -219,7 +219,7 @@ uint64_t FileWrapper::read(char* buffer, uint64_t must_read)
 }
 //------------------------------------------------------------------------------
 
-uint64_t FileWrapper::write(const char* buffer)
+uint64_t File::write(const char* buffer)
 {
     int j;
     for(j = 0; buffer[j]; j++);
@@ -227,7 +227,7 @@ uint64_t FileWrapper::write(const char* buffer)
 }
 //------------------------------------------------------------------------------
 
-uint64_t FileWrapper::write(const char* buffer, uint64_t must_write)
+uint64_t File::write(const char* buffer, uint64_t must_write)
 {
     if(handle == INVALID_HANDLE_VALUE) return 0;
 
@@ -241,7 +241,7 @@ uint64_t FileWrapper::write(const char* buffer, uint64_t must_write)
 }
 //------------------------------------------------------------------------------
 
-bool FileWrapper::flush()
+bool File::flush()
 {
     if(handle == INVALID_HANDLE_VALUE) return false;
 
@@ -253,7 +253,7 @@ bool FileWrapper::flush()
 }
 //------------------------------------------------------------------------------
 
-uint8_t* FileWrapper::read_all(const char* filename, uint64_t* filesize)
+uint8_t* File::read_all(const char* filename, uint64_t* filesize)
 {
     if(!open(filename, Access::Read)) return 0;
     uint64_t size = get_size();
@@ -274,7 +274,7 @@ uint8_t* FileWrapper::read_all(const char* filename, uint64_t* filesize)
 }
 //------------------------------------------------------------------------------
 
-bool FileWrapper::create_path(const char* filename)
+bool File::create_path(const char* filename)
 {
     #ifdef WINVER
         wstring path;
@@ -334,7 +334,7 @@ bool FileWrapper::create_path(const char* filename)
 }
 //------------------------------------------------------------------------------
 
-bool FileWrapper::write_all(const char* filename, const uint8_t* data, uint64_t size)
+bool File::write_all(const char* filename, const uint8_t* data, uint64_t size)
 {
     if(!filename || !filename[0]) return false;
     if(!create_path(filename)    ) return false;
@@ -349,7 +349,7 @@ bool FileWrapper::write_all(const char* filename, const uint8_t* data, uint64_t 
 }
 //------------------------------------------------------------------------------
 
-void FileWrapper::get_time(
+void File::get_time(
     FILETIME* creation,
     FILETIME* access,
     FILETIME* modified
@@ -369,7 +369,7 @@ void FileWrapper::get_time(
 }
 //------------------------------------------------------------------------------
 
-void FileWrapper::set_time(
+void File::set_time(
     const FILETIME* creation,
     const FILETIME* access,
     const FILETIME* modified

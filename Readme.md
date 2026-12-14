@@ -33,7 +33,7 @@ All library source is in the [toolbox](toolbox) folder.
       string, number, object and array values.  Trees of different types can
       be assigned to one another, which converts between formats
       (e.g. `yaml = json`).
-- **FileWrapper.cpp**
+- **File.cpp**
     - Abstraction for reading and writing files, as well as obtaining and
       modifying the various time-stamps.
 - **General.cpp**

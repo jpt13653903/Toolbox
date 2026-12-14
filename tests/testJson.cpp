@@ -15,7 +15,7 @@
 
 #include "test.h"
 #include "toolbox/Json.h"
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 //------------------------------------------------------------------------------
 
 using namespace toolbox;
@@ -83,8 +83,8 @@ bool test_load()
 {
     start("Testing loading from file");
 
-    FileWrapper file;
-    if(!file.open("Resources/JSON.json", FileWrapper::Access::Read)){
+    File file;
+    if(!file.open("Resources/JSON.json", File::Access::Read)){
         error("Cannot open \"Resources/JSON.json\" for reading");
         return false;
     }
@@ -175,8 +175,8 @@ bool test_json5()
 {
     start("Testing JSON5 extensions");
 
-    FileWrapper file;
-    if(!file.open("Resources/JSON5.json", FileWrapper::Access::Read)){
+    File file;
+    if(!file.open("Resources/JSON5.json", File::Access::Read)){
         error("Cannot open \"Resources/JSON5.json\" for reading");
         return false;
     }

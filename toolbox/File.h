@@ -9,8 +9,8 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 //==============================================================================
 
-#ifndef toolbox_FileWrapper_h
-#define toolbox_FileWrapper_h
+#ifndef toolbox_File_h
+#define toolbox_File_h
 //------------------------------------------------------------------------------
 
 #include <string>
@@ -21,12 +21,12 @@
 #if   defined(WINVER)
 #elif defined(NIX)
 #else
-    #error FileWrapper is not implemented for your platform
+    #error File is not implemented for your platform
 #endif
 //------------------------------------------------------------------------------
 
 namespace toolbox{
-    class FileWrapper{
+    class File{
         public:
             enum class Access{
                 Read,
@@ -45,8 +45,8 @@ namespace toolbox{
             bool create_path (const char* filename);
 
         public:
-            FileWrapper();
-           ~FileWrapper();
+            File();
+           ~File();
 
             bool open (const  char  * filename, Access access); // UTF-8
             bool open (const wchar_t* filename, Access access); // Windows only: UTF-16

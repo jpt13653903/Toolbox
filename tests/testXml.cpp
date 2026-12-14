@@ -15,7 +15,7 @@
 
 #include "test.h"
 #include "toolbox/Xml.h"
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 //------------------------------------------------------------------------------
 
 using namespace toolbox;
@@ -105,7 +105,7 @@ bool test_build()
 // Writes "text" to "filename" and loads it
 static bool load_text(Xml* xml, const char* filename, const char* text)
 {
-    FileWrapper file;
+    File file;
     if(!file.write_all(filename, (const uint8_t*)text)) return false;
     return xml->load(filename);
 }
@@ -125,7 +125,7 @@ bool test_entities()
     check(xml.save("testOutput/Entities.xml"), return false);
 
     // The references must be written in full, including the ";"
-    FileWrapper file;
+    File file;
     std::unique_ptr<uint8_t[]> saved(file.read_all("testOutput/Entities.xml"));
     check(saved, return false);
     check(strstr((const char*)saved.get(),

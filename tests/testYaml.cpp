@@ -12,7 +12,7 @@
 #include "test.h"
 #include "toolbox/Json.h"
 #include "toolbox/Yaml.h"
-#include "toolbox/FileWrapper.h"
+#include "toolbox/File.h"
 //------------------------------------------------------------------------------
 
 using namespace toolbox;
@@ -20,8 +20,8 @@ using namespace toolbox;
 
 static bool load(const char* filename, Yaml* yaml)
 {
-    FileWrapper file;
-    if(!file.open(filename, FileWrapper::Access::Read)){
+    File file;
+    if(!file.open(filename, File::Access::Read)){
         error("Cannot open \"%s\" for reading", filename);
         return false;
     }
