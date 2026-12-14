@@ -445,6 +445,11 @@ bool Calculator::function(Node* root)
         root->operation = Operation::Ln;
         root->right = new_node();
         if(!factorial(root->right)) return false;
+    }else if(s == "sqrt"){
+        index += 4;
+        root->operation = Operation::Sqrt;
+        root->right = new_node();
+        if(!factorial(root->right)) return false;
     }else if(s == "abs"){
         index += 3;
         root->operation = Operation::Abs;
@@ -906,6 +911,9 @@ long double value)
                 case Operation::Ln:
                     a = calc_tree(root->right, variable, value);
                     return logl(a);
+                case Operation::Sqrt:
+                    a = calc_tree(root->right, variable, value);
+                    return sqrtl(a);
                 case Operation::Abs:
                     a = calc_tree(root->right, variable, value);
                     return fabsl(a);
@@ -1535,6 +1543,17 @@ void Calculator::diff(Node* root, const char* variable)
                     root->left      = n;
                     root->right     = copy_node(n);
                     diff(root->left, variable);
+                    break;
+                case Operation::Sqrt:
+                    n = root->right;
+                    root->operation = Operation::Divide;
+                    root->left      = copy_node(n);
+                    root->right     = new_node();
+                    diff(root->left, variable);
+
+                    temp            = root->right;
+                    temp->operation = Operation::Sqrt;
+                    temp->right     = n;
                     break;
                 case Operation::Sin:
                     n = root->right;
@@ -2356,6 +2375,13 @@ void Calculator::view_tree(Node* root, string& result)
                 case Operation::Ln:
                     view_tree(root->right, a);
                     result += "ln(";
+                    result += a ;
+                    result += ")";
+                    return;
+
+                case Operation::Sqrt:
+                    view_tree(root->right, a);
+                    result += "sqrt(";
                     result += a ;
                     result += ")";
                     return;

@@ -68,6 +68,7 @@ bool test_expressions()
     if(!calculate(" 3 + 4  * 5", 23)) return false;
     if(!calculate("(3 + 4) * 5", 35)) return false;
     if(!calculate("sin(log(e^pi))", 978.77093770393308603e-3)) return false;
+    if(!calculate("sqrt(123.456)", 11.1110755554986665)) return false;
 
     done(); return true;
 }
@@ -106,6 +107,12 @@ bool test_tree_view()
                   "~(x)")) return false;
     if(!tree_view("not(x)",
                   "not(x)")) return false;
+    if(!tree_view("sqrt(x)",
+                  "sqrt(x)")) return false;
+    if(!tree_view("d(sqrt(x))dx",
+                  "(1/sqrt(x))")) return false;
+    if(!tree_view("d(sqrt(sin(x)))dx",
+                  "(cos(x)/sqrt(sin(x)))")) return false;
 
     done(); return true;
 }
