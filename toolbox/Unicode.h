@@ -1,20 +1,15 @@
-//==============================================================================
-// Copyright (C) John-Philip Taylor
-// jpt13653903@gmail.com
-//
-// This file is part of a library
-//
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at http://mozilla.org/MPL/2.0/.
-//==============================================================================
+/*------------------------------------------------------------------------------
 
-// Conversion between UTF-8 (std::string), UTF-16 (std::u16string) and
-// UTF-32 (std::u32string).
-//
-// All functions are stateless and thread-safe, and return their results by
-// value.  Code points above U+10FFFF are replaced with U+FFFD.
-//------------------------------------------------------------------------------
+SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
+SPDX-License-Identifier: MIT
+--------------------------------------------------------------------------------
+
+Conversion between UTF-8 (std::string), UTF-16 (std::u16string) and
+UTF-32 (std::u32string).
+
+All functions are stateless and thread-safe, and return their results by
+value.  Code points above U+10FFFF are replaced with U+FFFD.
+------------------------------------------------------------------------------*/
 
 #ifndef toolbox_Unicode_h
 #define toolbox_Unicode_h

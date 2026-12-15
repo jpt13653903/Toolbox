@@ -1,16 +1,8 @@
-//==============================================================================
-// Copyright (C) John-Philip Taylor
-// jpt13653903@gmail.com
-//
-// This file is part of a library
-//
-// This Source Code Form is subject to the terms of the Mozilla Public
-// License, v. 2.0. If a copy of the MPL was not distributed with this
-// file, You can obtain one at http://mozilla.org/MPL/2.0/.
-//==============================================================================
+/*------------------------------------------------------------------------------
 
-// This is done manually because std:wstring_convert throws funny errors
-//------------------------------------------------------------------------------
+SPDX-FileCopyrightText: John-Philip Taylor <jpt13653903@gmail.com>
+SPDX-License-Identifier: MIT
+------------------------------------------------------------------------------*/
 
 #include "Unicode.h"
 //------------------------------------------------------------------------------
