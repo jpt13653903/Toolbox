@@ -22,6 +22,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #include "Unicode.h"
 //------------------------------------------------------------------------------
 
+using std::string_view;
 using namespace toolbox;
 using namespace toolbox::unicode;
 //------------------------------------------------------------------------------
@@ -525,7 +526,7 @@ bool Json::parse(const char* json, size_t length)
 {
     clear();
 
-    Reader json_reader("JSON", json, length ? length : strlen(json));
+    Reader json_reader("JSON", string_view(json, length ? length : strlen(json)));
     reader = &json_reader;
 
     bool result = read_value(this) && !reader->has_error();

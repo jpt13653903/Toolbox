@@ -21,6 +21,7 @@ that the parsers do not need their own bounds checks.
 #include <stddef.h>
 #include <stdint.h>
 
+#include <string>
 #include <string_view>
 //------------------------------------------------------------------------------
 
@@ -35,16 +36,15 @@ namespace toolbox{
         //----------------------------------------------------------------------
 
         private:
-            const char* buffer;
-            size_t      size;
-            const char* language; // Used in error messages, e.g. "JSON"
-            Position    position;
-            bool        error_reported = false;
+            std::string_view buffer;
+            std::string      language; // Used in error messages, e.g. "JSON"
+            Position         position;
+            bool             error_reported = false;
         //----------------------------------------------------------------------
 
         public:
             // Also skips a leading UTF-8 byte-order mark, if present
-            Reader(const char* language, const char* buffer, size_t size);
+            Reader(const std::string_view language, std::string_view buffer);
 
             // The character at "offset" from the current position;
             // 0 if that is outside the buffer
@@ -66,7 +66,7 @@ namespace toolbox{
             bool at_end(size_t offset = 0) const;
 
             // Whether the buffer continues with "text" at the current position
-            bool starts_with(const char* text) const;
+            bool starts_with(const std::string_view text) const;
 
             // Moves past one line break ("\n", "\r\n" or "\r"), if present,
             // and starts a new line
@@ -88,7 +88,7 @@ namespace toolbox{
             bool read_hex(int digits, uint32_t& value);
 
             // Reports the first error only, with the current line and column
-            void report_error(const char* message);
+            void report_error(const std::string_view message);
 
             // Whether report_error() has been called
             bool has_error() const { return error_reported; }

@@ -18,15 +18,16 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #include "Unicode.h"
 //------------------------------------------------------------------------------
 
+using std::string;
+using std::string_view;
 using namespace toolbox;
 using namespace toolbox::unicode;
 //------------------------------------------------------------------------------
 
-Reader::Reader(const char* language, const char* buffer, size_t size)
+Reader::Reader(const string_view language, string_view buffer)
 {
     this->language = language;
     this->buffer   = buffer;
-    this->size     = size;
 
     if(starts_with("\xEF\xBB\xBF")){
         position.index      = 3;
@@ -38,13 +39,13 @@ Reader::Reader(const char* language, const char* buffer, size_t size)
 char Reader::peek(ptrdiff_t offset) const
 {
     size_t index = position.index + offset;
-    return (index < size) ? buffer[index] : 0;
+    return (index < buffer.size()) ? buffer[index] : 0;
 }
 //------------------------------------------------------------------------------
 
 char32_t Reader::peek_utf8(size_t& length) const
 {
-    return decode_utf8(std::string_view(buffer+position.index, size-position.index), length);
+    return decode_utf8(buffer.substr(position.index), length);
 }
 //------------------------------------------------------------------------------
 
@@ -67,7 +68,7 @@ bool Reader::is_hex_digit(ptrdiff_t offset) const
 char Reader::get()
 {
     char c = peek();
-    if(position.index < size) position.index++;
+    if(position.index < buffer.size()) position.index++;
     return c;
 }
 //------------------------------------------------------------------------------
@@ -80,15 +81,13 @@ void Reader::advance(ptrdiff_t count)
 
 bool Reader::at_end(size_t offset) const
 {
-    return position.index + offset >= size;
+    return position.index + offset >= buffer.size();
 }
 //------------------------------------------------------------------------------
 
-bool Reader::starts_with(const char* text) const
+bool Reader::starts_with(const string_view text) const
 {
-    size_t length = strlen(text);
-    return position.index <= size && length <= size - position.index &&
-           !strncmp(buffer + position.index, text, length);
+    return buffer.substr(position.index).starts_with(text);
 }
 //------------------------------------------------------------------------------
 
@@ -108,7 +107,7 @@ void Reader::new_line()
 
 std::string_view Reader::since(size_t start) const
 {
-    return std::string_view(buffer + start, position.index - start);
+    return buffer.substr(start, position.index - start);
 }
 //------------------------------------------------------------------------------
 
@@ -131,11 +130,11 @@ bool Reader::read_hex(int digits, uint32_t& value)
 }
 //------------------------------------------------------------------------------
 
-void Reader::report_error(const char* message)
+void Reader::report_error(const string_view message)
 {
     if(error_reported) return;
     error("%s error on line %u, column %d:\n  %s",
-          language, position.line, column()+1, message);
+          language.c_str(), position.line, column()+1, string(message).c_str());
     error_reported = true;
 }
 //------------------------------------------------------------------------------

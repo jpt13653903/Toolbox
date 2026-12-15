@@ -21,6 +21,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #include "Unicode.h"
 //------------------------------------------------------------------------------
 
+using std::string_view;
 using namespace toolbox;
 using namespace toolbox::unicode;
 //------------------------------------------------------------------------------
@@ -1028,7 +1029,7 @@ bool Yaml::parse(const char* yaml, size_t length)
 {
     clear();
 
-    Reader yaml_reader("YAML", yaml, length ? length : strlen(yaml));
+    Reader yaml_reader("YAML", string_view(yaml, length ? length : strlen(yaml)));
     reader = &yaml_reader;
 
     bool result = read_document() && !reader->has_error();

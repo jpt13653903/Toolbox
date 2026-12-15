@@ -23,6 +23,7 @@
 
 using std::map;
 using std::string;
+using std::string_view;
 using std::u32string;
 using std::unique_ptr;
 
@@ -782,7 +783,7 @@ bool Xml::load(const char* filename)
     unique_ptr<uint8_t[]> data(file.read_all(filename, &size));
     if(!data) return false;
 
-    Reader xml_reader("XML", (const char*)data.get(), size);
+    Reader xml_reader("XML", string_view((const char*)data.get(), size));
     reader = &xml_reader;
 
     if(!read_header()){
