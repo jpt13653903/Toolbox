@@ -69,6 +69,7 @@ bool test_expressions()
     if(!calculate("(3 + 4) * 5", 35)) return false;
     if(!calculate("sin(log(e^pi))", 978.77093770393308603e-3)) return false;
     if(!calculate("sqrt(123.456)", 11.1110755554986665)) return false;
+    if(!calculate("exp(12.3456)", 229.946051109899521e3)) return false;
 
     done(); return true;
 }
@@ -89,30 +90,27 @@ bool test_tree_view()
 {
     start("Viewing the tree");
 
-    if(!tree_view(" 3 + x  * 5",
-                  "(3+(x*5))")) return false;
-    if(!tree_view("(3 + x) * 5",
-                  "((3+x)*5)")) return false;
+    if(!tree_view(" 3 + x  * 5",       "(3+(x*5))"))             return false;
+    if(!tree_view("(3 + x) * 5",       "((3+x)*5)"))             return false;
+    if(!tree_view("(a) or (b)",        "((a) or (b))"))          return false;
+    if(!tree_view("x!",                "x!"))                    return false;
+    if(!tree_view("~x",                "~(x)"))                  return false;
+    if(!tree_view("not(x)",            "not(x)"))                return false;
+    if(!tree_view("sqrt(x)",           "sqrt(x)"))               return false;
+    if(!tree_view("d(sqrt(x))dx",      "(1/sqrt(x))"))           return false;
+    if(!tree_view("d(sqrt(sin(x)))dx", "(cos(x)/sqrt(sin(x)))")) return false;
+    if(!tree_view("exp(x)",            "exp(x)"))                return false;
+    if(!tree_view("d(exp(x))dx",       "exp(x)"))                return false;
+    if(!tree_view("d(exp(sin(x)))dx",  "(cos(x)*exp(sin(x)))"))  return false;
+
     if(!tree_view("sin(log(e^(pi + x)))",
                   "sin(log((2.71828182846)^((3.14159265359+x))))")) return false;
     if(!tree_view("d(sin(log(e^(pi + x))))dx",
-                  "(cos(log((2.71828182846)^((3.14159265359+x))))*((0.434294481903/(2.71828182846)^((3.14159265359+x)))*(2.71828182846)^((3.14159265359+x))))")) return false;
+                  "(cos(log((2.71828182846)^((3.14159265359+x))))*"
+                  "((0.434294481903/(2.71828182846)^((3.14159265359+x)))*"
+                  "(2.71828182846)^((3.14159265359+x))))")) return false;
     if(!tree_view("d((x^2+x+1)/(sin(x)))dx",
                   "(((((2*x)+1)*sin(x))-((((x)^(2)+x)+1)*cos(x)))/(sin(x))^(2))")) return false;
-    if(!tree_view("(a) or (b)",
-                  "((a) or (b))")) return false;
-    if(!tree_view("x!",
-                  "x!")) return false;
-    if(!tree_view("~x",
-                  "~(x)")) return false;
-    if(!tree_view("not(x)",
-                  "not(x)")) return false;
-    if(!tree_view("sqrt(x)",
-                  "sqrt(x)")) return false;
-    if(!tree_view("d(sqrt(x))dx",
-                  "(1/sqrt(x))")) return false;
-    if(!tree_view("d(sqrt(sin(x)))dx",
-                  "(cos(x)/sqrt(sin(x)))")) return false;
 
     done(); return true;
 }

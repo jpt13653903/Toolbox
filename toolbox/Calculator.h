@@ -31,7 +31,7 @@ namespace toolbox{
 
             enum class Operation{
                 Fact     , Power   , Multiply, Divide , Remainder   ,
-                Add      , Subtract, Log     , Log2   , Ln          , Sqrt     ,
+                Add      , Subtract, Log     , Log2   , Ln, Exp     , Sqrt     ,
                 Abs      , Round   , Fix     , Floor  , Ceil        , Rand     ,
                 Sin      , ASin    , Cos     , ACos   , Tan         , ATan     ,
                 Sec      , ASec    , Cosec   , ACosec , Cot         , ACot     ,

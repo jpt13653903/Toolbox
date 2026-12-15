@@ -445,6 +445,11 @@ bool Calculator::function(Node* root)
         root->operation = Operation::Ln;
         root->right = new_node();
         if(!factorial(root->right)) return false;
+    }else if(s == "exp"){
+        index += 3;
+        root->operation = Operation::Exp;
+        root->right = new_node();
+        if(!factorial(root->right)) return false;
     }else if(s == "sqrt"){
         index += 4;
         root->operation = Operation::Sqrt;
@@ -911,6 +916,9 @@ long double value)
                 case Operation::Ln:
                     a = calc_tree(root->right, variable, value);
                     return logl(a);
+                case Operation::Exp:
+                    a = calc_tree(root->right, variable, value);
+                    return expl(a);
                 case Operation::Sqrt:
                     a = calc_tree(root->right, variable, value);
                     return sqrtl(a);
@@ -1543,6 +1551,17 @@ void Calculator::diff(Node* root, const char* variable)
                     root->left      = n;
                     root->right     = copy_node(n);
                     diff(root->left, variable);
+                    break;
+                case Operation::Exp:
+                    n = root->right;
+                    root->operation = Operation::Multiply;
+                    root->left      = copy_node(n);
+                    root->right     = new_node();
+                    diff(root->left, variable);
+
+                    temp            = root->right;
+                    temp->operation = Operation::Exp;
+                    temp->right     = n;
                     break;
                 case Operation::Sqrt:
                     n = root->right;
@@ -2375,6 +2394,13 @@ void Calculator::view_tree(Node* root, string& result)
                 case Operation::Ln:
                     view_tree(root->right, a);
                     result += "ln(";
+                    result += a ;
+                    result += ")";
+                    return;
+
+                case Operation::Exp:
+                    view_tree(root->right, a);
+                    result += "exp(";
                     result += a ;
                     result += ")";
                     return;
