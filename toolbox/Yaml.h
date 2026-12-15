@@ -105,7 +105,7 @@ namespace toolbox{
             bool parse(const char* yaml, size_t length = 0);
 
             // Converts to a YAML string (internal allocation, do not free)
-            const char* stringify();
+            std::string stringify();
     };
 }
 //------------------------------------------------------------------------------

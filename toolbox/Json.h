@@ -53,7 +53,7 @@ namespace toolbox{
             bool parse(const char* json, size_t length = 0);
 
             // Converts to a JSON string (internal allocation, do not free)
-            const char* stringify();
+            std::string stringify();
     };
 }
 //------------------------------------------------------------------------------

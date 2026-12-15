@@ -545,79 +545,81 @@ bool Json::parse(const char* json, size_t length)
 }
 //------------------------------------------------------------------------------
 
-const char* Json::stringify()
+std::string Json::stringify()
 {
+    std::string result;
+
     int  n;
     char s[0x100];
 
     switch(type){
         case Type::Null:
-            stringification = "null";
+            result = "null";
             break;
 
         case Type::True:
-            stringification = "true";
+            result = "true";
             break;
 
         case Type::False:
-            stringification = "false";
+            result = "false";
             break;
 
         case Type::String:
-            stringification  = '"';
+            result  = '"';
             for(n = 0; string[n]; n++){
                 switch(string[n]){
-                    case  '"': stringification += "\\\""   ; break;
-                    case '\\': stringification += "\\\\"   ; break;
-                    case  '/': stringification += "\\/"    ; break;
-                    case '\b': stringification += "\\b"    ; break;
-                    case '\f': stringification += "\\f"    ; break;
-                    case '\n': stringification += "\\n"    ; break;
-                    case '\r': stringification += "\\r"    ; break;
-                    case '\t': stringification += "\\t"    ; break;
-                    default  : stringification += string[n]; break;
+                    case  '"': result += "\\\""   ; break;
+                    case '\\': result += "\\\\"   ; break;
+                    case  '/': result += "\\/"    ; break;
+                    case '\b': result += "\\b"    ; break;
+                    case '\f': result += "\\f"    ; break;
+                    case '\n': result += "\\n"    ; break;
+                    case '\r': result += "\\r"    ; break;
+                    case '\t': result += "\\t"    ; break;
+                    default  : result += string[n]; break;
                 }
             }
-            stringification += '"';
+            result += '"';
             break;
 
         case Type::Number:
             snprintf(s, 0x100, "%.14g", number);
-            stringification = s;
+            result = s;
             break;
 
         case Type::Object: {
-            stringification = '{';
+            result = '{';
             bool first = true;
             for(auto& [key, value]: objects){
-                if(!first) stringification += ",";
-                stringification += '"';
-                stringification += key;
-                stringification += '"';
-                stringification += ':';
-                stringification += value->stringify();
+                if(!first) result += ",";
+                result += '"';
+                result += key;
+                result += '"';
+                result += ':';
+                result += value->stringify();
                 first = false;
             }
-            stringification += '}';
+            result += '}';
             break;
         }
 
         case Type::Array: {
-            stringification = "[";
+            result = "[";
             bool first = true;
             for(auto& item: items){
-                if(!first) stringification += ",";
-                stringification += item->stringify();
+                if(!first) result += ",";
+                result += item->stringify();
                 first = false;
             }
-            stringification += "]";
+            result += "]";
             break;
         }
 
         default:
             break;
     }
-    return stringification.c_str();
+    return result;
 }
 //------------------------------------------------------------------------------
 

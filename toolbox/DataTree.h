@@ -107,8 +107,6 @@ namespace toolbox{
         //----------------------------------------------------------------------
 
         protected:
-            std::string stringification; // Used to return from stringify()
-
             Reader* reader = 0; // Only valid during parse()
             bool read_utf16_sequence(char32_t& result);
             bool read_number(int base, const char* text, bool sign, double& result);

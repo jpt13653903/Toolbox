@@ -65,26 +65,25 @@ bool test_build()
     yaml.add_or_update("Number", 123.456);
     yaml.add_or_update("Wierd" , "\\\"/\b\f\n\r\t and some more...");
 
-    info("yaml[\"String\"] = %s", yaml["String"]->stringify());
-    info("yaml[\"Number\"] = %s", yaml["Number"]->stringify());
-    info("yaml[\"Wierd\" ] = %s", yaml["Wierd" ]->stringify());
-    info("yaml =\n%s", yaml.stringify());
+    info("yaml[\"String\"] = %s", yaml["String"]->stringify().c_str());
+    info("yaml[\"Number\"] = %s", yaml["Number"]->stringify().c_str());
+    info("yaml[\"Wierd\" ] = %s", yaml["Wierd" ]->stringify().c_str());
+    info("yaml =\n%s", yaml.stringify().c_str());
 
     *yaml["Number"] = 789.456;
-    info("yaml[\"Number\"] = %s", yaml["Number"]->stringify());
+    info("yaml[\"Number\"] = %s", yaml["Number"]->stringify().c_str());
 
     Yaml* my_array = yaml.add_or_update("MyArray");
-    info("yaml[\"MyArray\"] = %s", yaml["MyArray"]->stringify());
+    info("yaml[\"MyArray\"] = %s", yaml["MyArray"]->stringify().c_str());
     for(int j = 0; j < 10; j++)    yaml["MyArray"]->append(j);
-    info("yaml[\"MyArray\"] = %s", my_array        ->stringify());
+    info("yaml[\"MyArray\"] = %s", my_array        ->stringify().c_str());
 
-    info("yaml =\n%s", yaml.stringify());
-    check(!strcmp(yaml.stringify(),
-        "MyArray: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n"
-        "Number: 789.456\n"
-        "String: MyString\n"
-        "Wierd: \"\\\\\\\"/\\b\\f\\n\\r\\t and some more...\"\n"
-    ), return false);
+    info("yaml =\n%s", yaml.stringify().c_str());
+    check(yaml.stringify() ==
+          "MyArray: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\n"
+          "Number: 789.456\n"
+          "String: MyString\n"
+          "Wierd: \"\\\\\\\"/\\b\\f\\n\\r\\t and some more...\"\n", return false);
 
     if(!round_trip(&yaml)) return false;
 
@@ -99,26 +98,25 @@ bool test_load()
     Yaml yaml;
     if(!load("Resources/YAML.yaml", &yaml)) return false;
 
-    info("yaml =\n%s", yaml.stringify());
-    check(!strcmp(yaml.stringify(),
-        "array: [one, two, three, four]\n"
-        "number: 123.456\n"
-        "object:\n"
-        "  array: [one, two, three, four]\n"
-        "  array2: []\n"
-        "  integer: 123\n"
-        "  number: 123.456\n"
-        "  object: {}\n"
-        "  state1: true\n"
-        "  state2: false\n"
-        "  state3: null\n"
-        "  string: String\n"
-        "state1: true\n"
-        "state2: false\n"
-        "state3: null\n"
-        "string: String with unicode...Ω...\n"
-        "wierd: \"\\\\\\\"/\\b\\f\\n\\r\\t and some more...\"\n"
-    ), return false);
+    info("yaml =\n%s", yaml.stringify().c_str());
+    check(yaml.stringify() ==
+          "array: [one, two, three, four]\n"
+          "number: 123.456\n"
+          "object:\n"
+          "  array: [one, two, three, four]\n"
+          "  array2: []\n"
+          "  integer: 123\n"
+          "  number: 123.456\n"
+          "  object: {}\n"
+          "  state1: true\n"
+          "  state2: false\n"
+          "  state3: null\n"
+          "  string: String\n"
+          "state1: true\n"
+          "state2: false\n"
+          "state3: null\n"
+          "string: String with unicode...Ω...\n"
+          "wierd: \"\\\\\\\"/\\b\\f\\n\\r\\t and some more...\"\n", return false);
 
     if(!round_trip(&yaml)) return false;
 
@@ -136,29 +134,28 @@ bool test_load()
         "  array2: [ 8, 7, 6, 5, 4, 3, 2, 1 ]\n"
     );
 
-    info("Updating with:\n%s", new_yaml.stringify());
+    info("Updating with:\n%s", new_yaml.stringify().c_str());
     yaml.add_or_update(new_yaml);
-    info("After update:\n%s", yaml.stringify());
-    check(!strcmp(yaml.stringify(),
-        "array: [1, 2, 3, 4]\n"
-        "number: 123.456\n"
-        "object:\n"
-        "  array: [one, two, three, four]\n"
-        "  array2: [8, 7, 6, 5, 4, 3, 2, 1]\n"
-        "  integer: 123\n"
-        "  number: 987.654\n"
-        "  object: Changed the type to a string\n"
-        "  state1: true\n"
-        "  state2: false\n"
-        "  state3: null\n"
-        "  string: String\n"
-        "state1: true\n"
-        "state2: false\n"
-        "state3: null\n"
-        "state4: true\n"
-        "string: New String\n"
-        "wierd: \"\\\\\\\"/\\b\\f\\n\\r\\t and some more...\"\n"
-    ), return false);
+    info("After update:\n%s", yaml.stringify().c_str());
+    check(yaml.stringify() ==
+          "array: [1, 2, 3, 4]\n"
+          "number: 123.456\n"
+          "object:\n"
+          "  array: [one, two, three, four]\n"
+          "  array2: [8, 7, 6, 5, 4, 3, 2, 1]\n"
+          "  integer: 123\n"
+          "  number: 987.654\n"
+          "  object: Changed the type to a string\n"
+          "  state1: true\n"
+          "  state2: false\n"
+          "  state3: null\n"
+          "  string: String\n"
+          "state1: true\n"
+          "state2: false\n"
+          "state3: null\n"
+          "state4: true\n"
+          "string: New String\n"
+          "wierd: \"\\\\\\\"/\\b\\f\\n\\r\\t and some more...\"\n", return false);
 
     done(); return true;
 }
@@ -171,7 +168,7 @@ bool test_script()
     Yaml yaml;
     if(!load("Resources/Gerber2PDF.yaml", &yaml)) return false;
 
-    info("yaml =\n%s", yaml.stringify());
+    info("yaml =\n%s", yaml.stringify().c_str());
 
     Yaml* pages = yaml["pages"];
     check(pages && pages->type == Yaml::Type::Array && pages->items.size() == 4, return false);
@@ -214,7 +211,7 @@ bool test_scalars()
         "- '123'\n"
     ), return false);
 
-    info("yaml =\n%s", yaml.stringify());
+    info("yaml =\n%s", yaml.stringify().c_str());
 
     check(yaml[ 0]->type   == Yaml::Type::Null  , return false);
     check(yaml[ 1]->type   == Yaml::Type::Null  , return false);
@@ -271,7 +268,7 @@ bool test_conversion()
 
     Yaml yaml;
     yaml = json;
-    info("yaml =\n%s", yaml.stringify());
+    info("yaml =\n%s", yaml.stringify().c_str());
 
     check(yaml["a"]->type == Yaml::Type::Array && yaml["a"]->items.size() == 3, return false);
     check((*(*yaml["a"])[2])["b"]->type == Yaml::Type::True, return false);
@@ -279,12 +276,12 @@ bool test_conversion()
     check(yaml["d"]->string == "text", return false);
 
     Json back(yaml);
-    info("back = %s", back.stringify());
-    check(!strcmp(back.stringify(), source), return false);
+    info("back = %s", back.stringify().c_str());
+    check(back.stringify() == source, return false);
 
     // Self-assignment must leave the value intact
     back = back;
-    check(!strcmp(back.stringify(), source), return false);
+    check(back.stringify() == source, return false);
 
     done(); return true;
 }

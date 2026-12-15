@@ -1201,19 +1201,19 @@ void Yaml::write_collection(std::string& out, int indent, bool skip_first_indent
 }
 //------------------------------------------------------------------------------
 
-const char* Yaml::stringify()
+std::string Yaml::stringify()
 {
-    stringification.clear();
+    std::string result;
 
     bool collection = (type == Type::Object && !objects.empty()) ||
                       (type == Type::Array  && !items  .empty());
 
     if(collection){
-        write_collection(stringification, 0, false);
+        write_collection(result, 0, false);
     }else{
-        write_scalar(stringification);
-        stringification += '\n';
+        write_scalar(result);
+        result += '\n';
     }
-    return stringification.c_str();
+    return result;
 }
 //------------------------------------------------------------------------------

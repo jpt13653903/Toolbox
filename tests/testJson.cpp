@@ -30,27 +30,27 @@ bool test_build()
     json.add_or_update("Number", 123.456);
     json.add_or_update("Wierd" , "\\\"/\b\f\n\r\t and some more...");
 
-    info("json[\"String\"] = %s", json["String"]->stringify());
-    info("json[\"Number\"] = %s", json["Number"]->stringify());
-    info("json[\"Wierd\" ] = %s", json["Wierd" ]->stringify());
-    info("json = %s", json.stringify());
+    info("json[\"String\"] = %s", json["String"]->stringify().c_str());
+    info("json[\"Number\"] = %s", json["Number"]->stringify().c_str());
+    info("json[\"Wierd\" ] = %s", json["Wierd" ]->stringify().c_str());
+    info("json = %s", json.stringify().c_str());
 
     *json["Number"] = 789.456;
-    info("json[\"Number\"] = %s", json["Number"]->stringify());
+    info("json[\"Number\"] = %s", json["Number"]->stringify().c_str());
 
     Json* my_array = json.add_or_update("MyArray");
-    info("json[\"MyArray\"] = %s", json["MyArray"]->stringify());
+    info("json[\"MyArray\"] = %s", json["MyArray"]->stringify().c_str());
     for(int j = 0; j < 10; j++)    json["MyArray"]->append(j);
-    info("json[\"MyArray\"] = %s", my_array       ->stringify());
+    info("json[\"MyArray\"] = %s", my_array       ->stringify().c_str());
 
-    info("json = %s", json.stringify());
-    check(!strcmp(json.stringify(),
-        "{"
-            "\"MyArray\":[0,1,2,3,4,5,6,7,8,9],"
-            "\"Number\":789.456,"
-            "\"String\":\"MyString\","
-            "\"Wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\""
-        "}"), return false);
+    info("json = %s", json.stringify().c_str());
+    check(json.stringify() ==
+          "{"
+              "\"MyArray\":[0,1,2,3,4,5,6,7,8,9],"
+              "\"Number\":789.456,"
+              "\"String\":\"MyString\","
+              "\"Wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\""
+          "}", return false);
 
     Json bool_true(true);
     Json bool_false(false);
@@ -62,18 +62,18 @@ bool test_build()
     json.add_or_update("number", number);
     json.add_or_update("string", string);
 
-    info("json = %s", json.stringify());
-    check(!strcmp(json.stringify(),
-        "{"
-            "\"MyArray\":[0,1,2,3,4,5,6,7,8,9],"
-            "\"Number\":789.456,"
-            "\"String\":\"MyString\","
-            "\"Wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\","
-            "\"false\":false,"
-            "\"number\":123.456,"
-            "\"string\":\"My String Object\","
-            "\"true\":true"
-        "}"), return false);
+    info("json = %s", json.stringify().c_str());
+    check(json.stringify() ==
+          "{"
+              "\"MyArray\":[0,1,2,3,4,5,6,7,8,9],"
+              "\"Number\":789.456,"
+              "\"String\":\"MyString\","
+              "\"Wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\","
+              "\"false\":false,"
+              "\"number\":123.456,"
+              "\"string\":\"My String Object\","
+              "\"true\":true"
+          "}", return false);
 
     done(); return true;
 }
@@ -103,28 +103,28 @@ bool test_load()
     }
     delete[] buffer;
 
-    info("json = %s", json.stringify());
-    check(!strcmp(json.stringify(),
-        "{"
-            "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
-            "\"number\":123.456,"
-            "\"object\":{"
-                "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
-                "\"array2\":[],"
-                "\"integer\":123,"
-                "\"number\":123.456,"
-                "\"object\":{},"
-                "\"state1\":true,"
-                "\"state2\":false,"
-                "\"state3\":null,"
-                "\"string\":\"String\""
-            "},"
-            "\"state1\":true,"
-            "\"state2\":false,"
-            "\"state3\":null,"
-            "\"string\":\"String with unicode...Ω...\","
-            "\"wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\""
-        "}"), return false);
+    info("json = %s", json.stringify().c_str());
+    check(json.stringify() ==
+          "{"
+              "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
+              "\"number\":123.456,"
+              "\"object\":{"
+                  "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
+                  "\"array2\":[],"
+                  "\"integer\":123,"
+                  "\"number\":123.456,"
+                  "\"object\":{},"
+                  "\"state1\":true,"
+                  "\"state2\":false,"
+                  "\"state3\":null,"
+                  "\"string\":\"String\""
+              "},"
+              "\"state1\":true,"
+              "\"state2\":false,"
+              "\"state3\":null,"
+              "\"string\":\"String with unicode...Ω...\","
+              "\"wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\""
+          "}", return false);
 
     done();
     start("Testing recursive addOrUpdate");
@@ -141,31 +141,31 @@ bool test_load()
                   "  }"
                   "}");
 
-    info("Updating with: %s", new_json.stringify());
+    info("Updating with: %s", new_json.stringify().c_str());
     json.add_or_update(new_json);
-    info("After update: %s", json.stringify());
-    check(!strcmp(json.stringify(),
-        "{"
-            "\"array\":[1,2,3,4],"
-            "\"number\":123.456,"
-            "\"object\":{"
-                "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
-                "\"array2\":[8,7,6,5,4,3,2,1],"
-                "\"integer\":123,"
-                "\"number\":987.654,"
-                "\"object\":\"Changed the type to a string\","
-                "\"state1\":true,"
-                "\"state2\":false,"
-                "\"state3\":null,"
-                "\"string\":\"String\""
-            "},"
-            "\"state1\":true,"
-            "\"state2\":false,"
-            "\"state3\":null,"
-            "\"state4\":true,"
-            "\"string\":\"New String\","
-            "\"wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\""
-        "}"), return false);
+    info("After update: %s", json.stringify().c_str());
+    check(json.stringify() ==
+          "{"
+              "\"array\":[1,2,3,4],"
+              "\"number\":123.456,"
+              "\"object\":{"
+                  "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
+                  "\"array2\":[8,7,6,5,4,3,2,1],"
+                  "\"integer\":123,"
+                  "\"number\":987.654,"
+                  "\"object\":\"Changed the type to a string\","
+                  "\"state1\":true,"
+                  "\"state2\":false,"
+                  "\"state3\":null,"
+                  "\"string\":\"String\""
+              "},"
+              "\"state1\":true,"
+              "\"state2\":false,"
+              "\"state3\":null,"
+              "\"state4\":true,"
+              "\"string\":\"New String\","
+              "\"wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\""
+          "}", return false);
 
     done(); return true;
 }
@@ -195,32 +195,32 @@ bool test_json5()
     }
     delete[] buffer;
 
-    info("json = %s", json.stringify());
-    check(!strcmp(json.stringify(),
-        "{"
-            "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
-            "\"number\":123.456,"
-            "\"object\":{"
-                "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
-                "\"array2\":[],"
-                "\"integer\":123,"
-                "\"number2\":912559,"
-                "\"number3\":-12648430,"
-                "\"object\":{},"
-                "\"onlyFractionPart\":0.456,"
-                "\"state1\":true,"
-                "\"state2\":false,"
-                "\"state3\":null,"
-                "\"string\":\"String\","
-                "\"withExponent\":0.0123,"
-                "\"withFractionPart\":-123.456"
-            "},"
-            "\"state1\":true,"
-            "\"state2\":false,"
-            "\"state3\":null,"
-            "\"string\":\"String with unicode...Ω...\","
-            "\"wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\""
-        "}"), return false);
+    info("json = %s", json.stringify().c_str());
+    check(json.stringify() ==
+          "{"
+              "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
+              "\"number\":123.456,"
+              "\"object\":{"
+                  "\"array\":[\"one\",\"two\",\"three\",\"four\"],"
+                  "\"array2\":[],"
+                  "\"integer\":123,"
+                  "\"number2\":912559,"
+                  "\"number3\":-12648430,"
+                  "\"object\":{},"
+                  "\"onlyFractionPart\":0.456,"
+                  "\"state1\":true,"
+                  "\"state2\":false,"
+                  "\"state3\":null,"
+                  "\"string\":\"String\","
+                  "\"withExponent\":0.0123,"
+                  "\"withFractionPart\":-123.456"
+              "},"
+              "\"state1\":true,"
+              "\"state2\":false,"
+              "\"state3\":null,"
+              "\"string\":\"String with unicode...Ω...\","
+              "\"wierd\":\"\\\\\\\"\\/\\b\\f\\n\\r\\t and some more...\""
+          "}", return false);
 
     done(); return true;
 }
@@ -247,7 +247,7 @@ bool test_errors()
     // Not an error: as in JavaScript, a duplicate key replaces the earlier value
     Json json;
     check(json.parse("{ a: [1, 2], a: 3 }"), return false);
-    check(!strcmp(json.stringify(), "{\"a\":3}"), return false);
+    check(json.stringify() == "{\"a\":3}", return false);
 
     done(); return true;
 }
