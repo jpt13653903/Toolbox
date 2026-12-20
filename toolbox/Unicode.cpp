@@ -108,7 +108,8 @@ u32string to_utf32(u16string_view data)
             c  =  data[n++] & 0x3FF;
             c  = (data[n  ] & 0x3FF) | (c << 10) ;
             c += 0x10000;
-        }else{
+        }
+        else{
             c  = data[n];
         }
         result += c;
@@ -127,7 +128,8 @@ u16string to_utf16(char32_t c)
         c -= 0x10000;
         result += (char16_t)(0xD800 | (c >>    10));
         result += (char16_t)(0xDC00 | (c &  0x3FF));
-    }else{
+    }
+    else{
         result += (char16_t)c;
     }
     return result;
@@ -158,14 +160,17 @@ string to_utf8(char32_t c)
 
     if(c < 0x80){
         result += (char)c;
-    }else if(c < 0x800){
+    }
+    else if(c < 0x800){
         result += (char)(0xC0 |  (c >>  6));
         result += (char)(0x80 |  (c        & 0x3F));
-    }else if(c < 0x10000){
+    }
+    else if(c < 0x10000){
         result += (char)(0xE0 |  (c >> 12));
         result += (char)(0x80 | ((c >>  6) & 0x3F));
         result += (char)(0x80 |  (c        & 0x3F));
-    }else{
+    }
+    else{
         result += (char)(0xF0 |  (c >> 18));
         result += (char)(0x80 | ((c >> 12) & 0x3F));
         result += (char)(0x80 | ((c >>  6) & 0x3F));

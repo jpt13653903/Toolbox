@@ -139,7 +139,8 @@ bool Json::read_identifier_char(std::string& string, bool first)
             return false;
         }
         escaped = true;
-    }else{
+    }
+    else{
         character = reader->peek_utf8(length);
     }
 
@@ -313,7 +314,8 @@ bool Json::read_nan_or_inf(Json* value)
     if(reader->peek() == '-'){
         sign = true;
         reader->advance();
-    }else if(reader->peek() == '+'){
+    }
+    else if(reader->peek() == '+'){
         sign = false;
         reader->advance();
     }
@@ -357,10 +359,12 @@ bool Json::read_number(Json* value)
         ){
             text += c;
             reader->advance();
-        }else if(c == 'X'){
+        }
+        else if(c == 'X'){
             text += 'x';
             reader->advance();
-        }else{
+        }
+        else{
             break;
         }
     }

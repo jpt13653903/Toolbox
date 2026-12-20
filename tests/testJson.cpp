@@ -549,7 +549,8 @@ bool test_json5_numbers()
         check(json.type == Json::Type::Number, return false);
         if(isnan(test.expected)){
             check(isnan(json.number), return false);
-        }else{
+        }
+        else{
             check(json.number == test.expected, return false);
             check(signbit(json.number) == signbit(test.expected), return false);
         }

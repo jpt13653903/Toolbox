@@ -145,12 +145,13 @@ void Xml::comment(const char* comment)
         if(comment[n] != '-' || comment[n+1] != '-'){
             if(comment[n] == '\n') nesting->entity->comments += "\n     ";
             else                   nesting->entity->comments += comment[n];
-
-        }else{
+        }
+        else{
             if(comment[n+2] == '-'){
                 nesting->entity->comments += em_dash;
                 n += 2;
-            }else{
+            }
+            else{
                 nesting->entity->comments += en_dash;
                 n++;
             }
@@ -381,8 +382,8 @@ void Xml::save_entity(Entity* entity, unsigned indent)
                 while(i1 < i2) buffer += s[i1++];
                 i1      = ++i2;
                 buffer += '\n';
-
-            }else{
+            }
+            else{
                 i2++;
             }
         }
@@ -434,14 +435,14 @@ void Xml::save_entity(Entity* entity, unsigned indent)
                     while(i1 < i2) buffer += s[i1++];
                     i1      = ++i2;
                     buffer += '\n';
-
-                }else if(s[i2] == 0){
+                }
+                else if(s[i2] == 0){
                     for(n = 0; n <= indent; n++) buffer += "  ";
                     if(s[i1]) buffer += s + i1;
                     buffer += '\n';
                     break;
-
-                }else{
+                }
+                else{
                     i2++;
                 }
             }
@@ -452,8 +453,8 @@ void Xml::save_entity(Entity* entity, unsigned indent)
         buffer += "</";
         buffer += entity->name;
         buffer += ">\n";
-
-    }else{
+    }
+    else{
         buffer += "/>\n";
     }
 }
@@ -489,7 +490,8 @@ void Xml::read_char()
 
     if(c == '\n' || c == '\r'){
         reader->new_line(); // Also consumes the '\n' of "\r\n"
-    }else{
+    }
+    else{
         reader->advance();
     }
 }
@@ -608,8 +610,8 @@ bool Xml::read_content(string& buffer, char end)
                 }
             }
             if(!found) buffer += '&'; // Not a known reference: keep it as is
-
-        }else{
+        }
+        else{
             read_char(buffer);
         }
     }
@@ -783,7 +785,8 @@ bool Xml::load(const char* filename)
 
     if(!read_header()){
         reader->report_error("No header");
-    }else{
+    }
+    else{
         root = read_entity();
         if(!root) reader->report_error("No root entity");
     }

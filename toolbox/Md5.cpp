@@ -101,16 +101,16 @@ void Md5::digest(const uint8_t* data, uint32_t length, uint32_t* result)
             if(n < 16){
                 f = (b & c) | ((~b) & d);
                 g = n;
-
-            }else if(n < 32){
+            }
+            else if(n < 32){
                 f = (d & b) | ((~d) & c);
                 g = (5*n + 1) % 16;
-
-            }else if(n < 48){
+            }
+            else if(n < 48){
                 f = b ^ c ^ d;
                 g = (3*n + 5) % 16;
-
-            }else{
+            }
+            else{
                 f = c ^ (b | (~d));
                 g = (7*n) % 16;
             }

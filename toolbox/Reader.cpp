@@ -89,7 +89,8 @@ void Reader::new_line()
     if(peek() == '\r'){
         position.index++;
         if(peek() == '\n') position.index++;
-    }else if(peek() == '\n'){
+    }
+    else if(peek() == '\n'){
         position.index++;
         if(peek() == '\r') position.index++; // Some file have \n\r endings
     }

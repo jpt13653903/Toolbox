@@ -85,8 +85,8 @@ bool Yaml::read_looking_at_key()
         if(reader->at_end(i) || reader->peek(i) != quote) return false;
         i++;
         while(is_space(reader->peek(i))) i++;
-
-    }else{
+    }
+    else{
         for(; !reader->at_end(i) && !is_break(reader->peek(i)); i++){
             if(reader->peek(i) == '#' && i > 0 && is_space(reader->peek(i-1))) return false;
             if(reader->peek(i) == ':' && is_blank(reader->peek(i+1))) return true;
@@ -178,10 +178,12 @@ bool Yaml::read_properties(std::string& anchor, bool flow)
                 reader->report_error("Anchor name expected");
                 return false;
             }
-        }else if(c == '!'){
+        }
+        else if(c == '!'){
             reader->report_error("Tags are not supported");
             return false;
-        }else{
+        }
+        else{
             return true;
         }
 
@@ -352,7 +354,8 @@ static bool read_nan_or_inf(const char* text, double& result)
     if(*text == '-'){
         sign = true;
         text++;
-    }else if(*text == '+'){
+    }
+    else if(*text == '+'){
         text++;
     }
 
@@ -500,7 +503,8 @@ bool Yaml::read_block_scalar(Yaml* value, int parent_indent)
         if((c == '+' || c == '-') && !chomping){
             chomping = c;
             reader->advance();
-        }else if('1' <= c && c <= '9' && !indicator){
+        }
+        else if('1' <= c && c <= '9' && !indicator){
             indicator = c - '0';
             reader->advance();
         }
@@ -560,7 +564,8 @@ bool Yaml::read_block_scalar(Yaml* value, int parent_indent)
             if(n) body += '\n';
             body += lines[n];
         }
-    }else{
+    }
+    else{
         bool first         = true;
         bool previous_more = false;
         int  empty         = 0;
@@ -574,12 +579,15 @@ bool Yaml::read_block_scalar(Yaml* value, int parent_indent)
 
             if(first){
                 body.append(empty, '\n');
-            }else if(more || previous_more){
+            }
+            else if(more || previous_more){
                 body += '\n';
                 body.append(empty, '\n');
-            }else if(empty){
+            }
+            else if(empty){
                 body.append(empty, '\n');
-            }else{
+            }
+            else{
                 body += ' ';
             }
             body        += line;
@@ -593,7 +601,8 @@ bool Yaml::read_block_scalar(Yaml* value, int parent_indent)
     if(chomping == '+'){
         if(content && final_break) body += '\n';
         body.append(trailing, '\n');
-    }else if(chomping != '-'){
+    }
+    else if(chomping != '-'){
         if(content && final_break) body += '\n';
     }
 
@@ -619,17 +628,21 @@ bool Yaml::read_block_node(Yaml* value, int parent_indent, bool compact, bool se
 
         if(read_at_end()){
             value->clear();
-        }else{
+        }
+        else{
             int column = reader->column();
             if(column > parent_indent){
                 result = read_block_content(value, parent_indent, true);
-            }else if(column == parent_indent && sequence_at_parent_indent && read_at_sequence_entry()){
+            }
+            else if(column == parent_indent && sequence_at_parent_indent && read_at_sequence_entry()){
                 result = read_block_sequence(value, column);
-            }else{
+            }
+            else{
                 value->clear();
             }
         }
-    }else{
+    }
+    else{
         result = read_block_content(value, parent_indent, compact);
     }
 
@@ -716,7 +729,8 @@ bool Yaml::read_block_mapping(Yaml* map, int indent)
                 result = false;
                 break;
             }
-        }else{
+        }
+        else{
             read_plain_line(key);
             if(key.empty()){
                 reader->report_error("Empty mapping key");
@@ -730,7 +744,8 @@ bool Yaml::read_block_mapping(Yaml* map, int indent)
         Yaml* child = new Yaml;
         if(!quoted && key == "<<"){
             merges.push_back(child);
-        }else{
+        }
+        else{
             if(map->objects.count(key)){
                 delete child;
                 reader->report_error(("Duplicate key \"" + key + "\"").c_str());
@@ -822,29 +837,29 @@ bool Yaml::read_flow_node(Yaml* value)
 
     if(c == '['){
         result = read_flow_sequence(value);
-
-    }else if(c == '{'){
+    }
+    else if(c == '{'){
         result = read_flow_mapping(value);
-
-    }else if(c == '*'){
+    }
+    else if(c == '*'){
         result = read_alias(value);
-
-    }else if(c == '"' || c == '\''){
+    }
+    else if(c == '"' || c == '\''){
         value->clear();
         value->type = Type::String;
         result = read_string(value->string);
-
-    }else if(reader->at_end() || c == ',' || c == ']' || c == '}'){
+    }
+    else if(reader->at_end() || c == ',' || c == ']' || c == '}'){
         reader->report_error("Value expected");
         return false;
-
-    }else if(c == '#' || c == '|' || c == '>' || c == '%' || c == '@' || c == '`' ||
+    }
+    else if(c == '#' || c == '|' || c == '>' || c == '%' || c == '@' || c == '`' ||
              ((c == '-' || c == '?' || c == ':') &&
               (is_blank(reader->peek(1)) || is_flow_indicator(reader->peek(1))))){
         reader->report_error("Unexpected character (use quotes if this is part of a value)");
         return false;
-
-    }else{
+    }
+    else{
         std::string text;
         read_plain_flow(text);
         resolve_plain(value, text);
@@ -931,13 +946,13 @@ bool Yaml::read_flow_mapping(Yaml* map)
         if(c == '"' || c == '\''){
             quoted = true;
             if(!read_string(key)) break;
-
-        }else if(c == '[' || c == '{' || c == '*' || c == '&' || c == '!' || c == ',' ||
+        }
+        else if(c == '[' || c == '{' || c == '*' || c == '&' || c == '!' || c == ',' ||
                  (c == ':' && (is_blank(reader->peek(1)) || is_flow_indicator(reader->peek(1))))){
             reader->report_error("Mapping key expected");
             break;
-
-        }else{
+        }
+        else{
             read_plain_flow(key);
         }
 
@@ -946,7 +961,8 @@ bool Yaml::read_flow_mapping(Yaml* map)
         Yaml* child = new Yaml;
         if(!quoted && key == "<<"){
             merges.push_back(child);
-        }else{
+        }
+        else{
             if(map->objects.count(key)){
                 delete child;
                 reader->report_error(("Duplicate key \"" + key + "\"").c_str());
@@ -961,7 +977,8 @@ bool Yaml::read_flow_mapping(Yaml* map)
             if(reader->peek() != ',' && reader->peek() != '}'){
                 if(!read_flow_node(child)) break;
             }
-        }else if(reader->peek() != ',' && reader->peek() != '}'){
+        }
+        else if(reader->peek() != ',' && reader->peek() != '}'){
             reader->report_error("\":\" expected");
             break;
         }
@@ -1002,7 +1019,8 @@ bool Yaml::read_document()
 
     if(!explicit_start && read_at_end()){
         clear();
-    }else{
+    }
+    else{
         if(!read_block_node(this, -1, true, false)) return false;
     }
 
@@ -1082,7 +1100,8 @@ static void write_quoted(std::string& out, const std::string& s)
                     char hex[8];
                     snprintf(hex, sizeof(hex), "\\x%02X", c);
                     out += hex;
-                }else{
+                }
+                else{
                     out += (char)c;
                 }
                 break;
@@ -1103,9 +1122,11 @@ static void write_number(std::string& out, double number)
 {
     if(isnan(number)){
         out += ".nan";
-    }else if(isinf(number)){
+    }
+    else if(isinf(number)){
         out += (number < 0) ? "-.inf" : ".inf";
-    }else{
+    }
+    else{
         char s[0x40];
         snprintf(s, sizeof(s), "%.14g", number);
         out += s;
@@ -1164,8 +1185,8 @@ void Yaml::write_value(std::string& out, int indent, bool after_dash)
     if(after_dash){ // Compact: "- key: value" or "- - item"
         out += ' ';
         write_collection(out, indent + 2, true);
-
-    }else{
+    }
+    else{
         out += '\n';
         write_collection(out, indent + 2, false);
     }
@@ -1184,7 +1205,8 @@ void Yaml::write_collection(std::string& out, int indent, bool skip_first_indent
             object->write_value(out, indent, false);
             first = false;
         }
-    }else{
+    }
+    else{
         for(auto item: items){
             if(!(first && skip_first_indent)) out.append(indent, ' ');
             out += '-';
@@ -1204,7 +1226,8 @@ std::string Yaml::stringify()
 
     if(collection){
         write_collection(result, 0, false);
-    }else{
+    }
+    else{
         write_scalar(result);
         result += '\n';
     }

@@ -102,7 +102,8 @@ Calculator::Node* Calculator::copy_node(Node* root)
         n->other     = copy_node(root->other);
         n->name      =         (root->name );
         return n;
-    }else{
+    }
+    else{
         return 0;
     }
 }
@@ -135,11 +136,13 @@ bool Calculator::condition_op(Node* root)
         if(!logic_op(root->right)) return false;
         if(buffer[index] == 0){
             return true;
-        }else{
+        }
+        else{
             root->other = new_node();
             return condition_op(root->other);
         }
-    }else{
+    }
+    else{
         return logic_op(root);
     }
 }
@@ -159,7 +162,8 @@ bool Calculator::logic_op(Node* root)
                     if(buffer[index+1] == '='){
                         root->operation = Operation::GreaterEqual;
                         index += 2;
-                    }else{
+                    }
+                    else{
                         root->operation = Operation::Greater;
                         index += 1;
                     }
@@ -172,7 +176,8 @@ bool Calculator::logic_op(Node* root)
                     if(buffer[index+1] == '='){
                         root->operation = Operation::LessEqual;
                         index += 2;
-                    }else{
+                    }
+                    else{
                         root->operation = Operation::Less;
                         index += 1;
                     }
@@ -185,7 +190,8 @@ bool Calculator::logic_op(Node* root)
                     if(buffer[index+1] == '='){
                         root->operation = Operation::NotEqual;
                         index += 2;
-                    }else{
+                    }
+                    else{
                         return false;
                     }
                     if(!add_op(root->right)) return false;
@@ -230,7 +236,8 @@ bool Calculator::logic_op(Node* root)
                         root->right = new_node();
                         root->operation = Operation::BitAnd;
                         if(!add_op(root->right)) return false;
-                    }else{
+                    }
+                    else{
                         return true;
                     }
                     break;
@@ -242,7 +249,8 @@ bool Calculator::logic_op(Node* root)
                         root->right = new_node();
                         root->operation = Operation::BitOr;
                         if(!add_op(root->right)) return false;
-                    }else{
+                    }
+                    else{
                         return true;
                     }
                     break;
@@ -254,7 +262,8 @@ bool Calculator::logic_op(Node* root)
                         root->right = new_node();
                         root->operation = Operation::BitXor;
                         if(!add_op(root->right)) return false;
-                    }else{
+                    }
+                    else{
                         return true;
                     }
                     break;
@@ -262,7 +271,8 @@ bool Calculator::logic_op(Node* root)
                     return true;
             }
         }
-    }else{
+    }
+    else{
         return false;
     }
     return true;
@@ -296,7 +306,8 @@ bool Calculator::add_op(Node* root)
                     return true;
             }
         }
-    }else{
+    }
+    else{
         return false;
     }
     return true;
@@ -342,7 +353,8 @@ bool Calculator::mul_op(Node* root)
                         root->right = new_node();
                         root->operation = Operation::Remainder;
                         if(!power_op(root->right)) return false;
-                    }else{
+                    }
+                    else{
                         return true;
                     }
                     break;
@@ -350,7 +362,8 @@ bool Calculator::mul_op(Node* root)
                     return true;
             }
         }
-    }else{
+    }
+    else{
         return false;
     }
     return true;
@@ -376,7 +389,8 @@ bool Calculator::power_op(Node* root)
                     return true;
             }
         }
-    }else{
+    }
+    else{
         return false;
     }
     return true;
@@ -407,7 +421,8 @@ bool Calculator::function(Node* root)
     if(buffer[index] == '-'){
         index++;
         Minus = true;
-    }else if(buffer[index] == '~'){
+    }
+    else if(buffer[index] == '~'){
         index++;
         root->operation = Operation::Not;
         root->right = new_node();
@@ -425,187 +440,224 @@ bool Calculator::function(Node* root)
         if(n->operation != Operation::Var) return false;
         diff(root, n->name.c_str());
         delete_tree(n);
-    }else if(s == "log"){
+    }
+    else if(s == "log"){
         index += 3;
         root->operation = Operation::Log;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "lb"){
+    }
+    else if(s == "lb"){
         index += 2;
         root->operation = Operation::Log2;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "ln"){
+    }
+    else if(s == "ln"){
         index += 2;
         root->operation = Operation::Ln;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "exp"){
+    }
+    else if(s == "exp"){
         index += 3;
         root->operation = Operation::Exp;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "sqrt"){
+    }
+    else if(s == "sqrt"){
         index += 4;
         root->operation = Operation::Sqrt;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "abs"){
+    }
+    else if(s == "abs"){
         index += 3;
         root->operation = Operation::Abs;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "round"){
+    }
+    else if(s == "round"){
         index += 5;
         root->operation = Operation::Round;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "fix"){
+    }
+    else if(s == "fix"){
         index += 3;
         root->operation = Operation::Fix;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "floor"){
+    }
+    else if(s == "floor"){
         index += 5;
         root->operation = Operation::Floor;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "ceil"){
+    }
+    else if(s == "ceil"){
         index += 4;
         root->operation = Operation::Ceil;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "rand"){
+    }
+    else if(s == "rand"){
         index += 4;
         root->operation = Operation::Rand;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "sin"){
+    }
+    else if(s == "sin"){
         index += 3;
         root->operation = Operation::Sin;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "asin"){
+    }
+    else if(s == "asin"){
         index += 4;
         root->operation = Operation::ASin;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "cos"){
+    }
+    else if(s == "cos"){
         index += 3;
         root->operation = Operation::Cos;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "acos"){
+    }
+    else if(s == "acos"){
         index += 4;
         root->operation = Operation::ACos;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "tan"){
+    }
+    else if(s == "tan"){
         index += 3;
         root->operation = Operation::Tan;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "atan"){
+    }
+    else if(s == "atan"){
         index += 4;
         root->operation = Operation::ATan;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "sec"){
+    }
+    else if(s == "sec"){
         index += 3;
         root->operation = Operation::Sec;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "asec"){
+    }
+    else if(s == "asec"){
         index += 4;
         root->operation = Operation::ASec;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "cosec"){
+    }
+    else if(s == "cosec"){
         index += 5;
         root->operation = Operation::Cosec;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "acosec"){
+    }
+    else if(s == "acosec"){
         index += 6;
         root->operation = Operation::ACosec;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "cot"){
+    }
+    else if(s == "cot"){
         index += 3;
         root->operation = Operation::Cot;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "acot"){
+    }
+    else if(s == "acot"){
         index += 4;
         root->operation = Operation::ACot;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "sinh"){
+    }
+    else if(s == "sinh"){
         index += 4;
         root->operation = Operation::Sinh;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "asinh"){
+    }
+    else if(s == "asinh"){
         index += 5;
         root->operation = Operation::ASinh;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "cosh"){
+    }
+    else if(s == "cosh"){
         index += 4;
         root->operation = Operation::Cosh;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "acosh"){
+    }
+    else if(s == "acosh"){
         index += 5;
         root->operation = Operation::ACosh;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "tanh"){
+    }
+    else if(s == "tanh"){
         index += 4;
         root->operation = Operation::Tanh;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "atanh"){
+    }
+    else if(s == "atanh"){
         index += 5;
         root->operation = Operation::ATanh;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "sech"){
+    }
+    else if(s == "sech"){
         index += 4;
         root->operation = Operation::Sech;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "asech"){
+    }
+    else if(s == "asech"){
         index += 5;
         root->operation = Operation::ASech;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "cosech"){
+    }
+    else if(s == "cosech"){
         index += 6;
         root->operation = Operation::Cosech;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "acosech"){
+    }
+    else if(s == "acosech"){
         index += 7;
         root->operation = Operation::ACosech;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "coth"){
+    }
+    else if(s == "coth"){
         index += 4;
         root->operation = Operation::Coth;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "acoth"){
+    }
+    else if(s == "acoth"){
         index += 5;
         root->operation = Operation::ACoth;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else if(s == "not"){
+    }
+    else if(s == "not"){
         index += 3;
         root->operation = Operation::BitNot;
         root->right = new_node();
         if(!factorial(root->right)) return false;
-    }else{
+    }
+    else{
         if(Minus) index--;
         return factorial(root);
     }
@@ -634,7 +686,8 @@ if(value(root))
         root->right     = n;
         root->operation = Operation::Fact;
     }
-}else{
+}
+else{
     return false;
 }
 return true;
@@ -655,7 +708,8 @@ bool Calculator::exponent(Node* root)
     s = 1;
     if(buffer[index] == '+'){
         index++;
-    }else if(buffer[index] == '-'){
+    }
+    else if(buffer[index] == '-'){
         index++;
         s = -1;
     }
@@ -693,9 +747,11 @@ bool Calculator::value(Node* root)
               ((buffer[index] >= 'A') && (buffer[index] <= 'F')) ){
             if(buffer[index] <= '9'){
                 f = f * 16. + (buffer[index] - '0');
-            }else if(buffer[index] <= 'F'){
+            }
+            else if(buffer[index] <= 'F'){
                 f = f * 16. + (buffer[index] - 'A' + 10.);
-            }else{
+            }
+            else{
                 f = f * 16. + (buffer[index] - 'a' + 10.);
             }
             index++;
@@ -704,8 +760,8 @@ bool Calculator::value(Node* root)
         root->operation = Operation::Val;
         root->value     = f;
         if(!exponent(root)) return false;
-
-    }else if((buffer[index] == '0') && (buffer[index+1] == 'b')){
+    }
+    else if((buffer[index] == '0') && (buffer[index+1] == 'b')){
         index += 2;
         f = 0;
         while(buffer[index] == '0' || buffer[index] == '1'){
@@ -716,16 +772,16 @@ bool Calculator::value(Node* root)
         root->operation = Operation::Val;
         root->value     = f;
         if(!exponent(root)) return false;
-
-    }else if(((buffer[index] >= '0') && (buffer[index] <= '9')) ||
+    }
+    else if(((buffer[index] >= '0') && (buffer[index] <= '9')) ||
              ((buffer[index] == '.') || (buffer[index] == ',')) ){
         if(!parse_float(&f)) return false;
         if(Minus) f *= -1.;
         root->operation = Operation::Val;
         root->value     = f;
         if(!exponent(root)) return false;
-
-    }else if(buffer[index] == '('){
+    }
+    else if(buffer[index] == '('){
         index++;
         if(!logic_op(root)) return false;
         if(buffer[index++] != ')') return false;
@@ -736,7 +792,8 @@ bool Calculator::value(Node* root)
             root->left->value = -1.;
             root->right       = n;
         }
-    }else{
+    }
+    else{
         func_name(s);
         if(s.length()){
             auto Constant = constants.find(s);
@@ -745,8 +802,8 @@ bool Calculator::value(Node* root)
                 root->operation = Operation::Val;
                 root->value = Constant->second;
                 if(Minus) root->value *= -1.;
-
-            }else{
+            }
+            else{
                 index += s.length();
                 root->operation = Operation::Var;
                 root->name      = s;
@@ -758,7 +815,8 @@ bool Calculator::value(Node* root)
                     root->right       = n;
                 }
             }
-        }else{
+        }
+        else{
             return false;
         }
     }
@@ -849,7 +907,8 @@ long double value)
                     i1 = round(b);
                     if(i1 == b){
                         return pow(a, i1);
-                    }else{
+                    }
+                    else{
                         if(a < 0. || !isfinite(a) || !isfinite(b))
                             return NAN;
                         else
@@ -865,12 +924,15 @@ long double value)
                     if(b == 0.){
                         if(a < 0.){
                             return -1*INFINITY;
-                        }else if (a > 0.){
+                        }
+                        else if (a > 0.){
                             return INFINITY;
-                        }else{
+                        }
+                        else{
                             return NAN;
                         }
-                    }else{
+                    }
+                    else{
                         return a / b;
                     }
                 case Operation::Remainder:
@@ -878,17 +940,20 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if(b == 0.){
                         return NAN;
-                    }else{
+                    }
+                    else{
                         i1 = round(a);
                         i2 = round(b);
                         if((i1 == a) && (i2 == b)){
                             return fmodl(i1, i2);
-                        }else{
+                        }
+                        else{
                             if(((a > 0.) && (b > 0.)) ||
                             ((a < 0.) && (b < 0.)) ){
                                 while(a > b) a -= b;
                                 return a;
-                            }else{
+                            }
+                            else{
                                 while(a < b) a += b;
                                 return a;
                             }
@@ -970,14 +1035,16 @@ long double value)
                     a = cosl(a);
                     if(a == 0.){
                         return INFINITY;
-                    }else{
+                    }
+                    else{
                         return 1/a;
                     }
                 case Operation::ASec:
                     a = calc_tree(root->right, variable, value);
                     if(a == 0.){
                         return NAN;
-                    }else{
+                    }
+                    else{
                         a = 1/a;
                         a = acosl(a);
                         if(measure == Measure::Degrees) a *= 180./pi;
@@ -989,14 +1056,16 @@ long double value)
                     a = sinl(a);
                     if(a == 0.){
                         return INFINITY;
-                    }else{
+                    }
+                    else{
                         return 1/a;
                     }
                 case Operation::ACosec:
                     a = calc_tree(root->right, variable, value);
                     if(a == 0.){
                         return NAN;
-                    }else{
+                    }
+                    else{
                         a = 1/a;
                         a = asinl(a);
                         if(measure == Measure::Degrees) a *= 180./pi;
@@ -1008,7 +1077,8 @@ long double value)
                     a = tanl(a);
                     if(a == 0.){
                         return INFINITY;
-                    }else{
+                    }
+                    else{
                         return 1/a;
                     }
                 case Operation::ACot:
@@ -1019,7 +1089,8 @@ long double value)
                             case Measure::Radians: return pi/2;
                             default:               return NAN;
                         }
-                    }else{
+                    }
+                    else{
                         a = 1/a;
                         a = atanl(a);
                         if(measure == Measure::Degrees) a *= 180./pi;
@@ -1038,7 +1109,8 @@ long double value)
                     a = calc_tree(root->right, variable, value);
                     if(a < 1.){
                         return NAN;
-                    }else{
+                    }
+                    else{
                         return logl(a + sqrt(a*a - 1));
                     }
                 case Operation::Tanh:
@@ -1048,7 +1120,8 @@ long double value)
                     a = calc_tree(root->right, variable, value);
                     if((-1. < a) && (a < 1.)){
                         return 0.5 * logl((1 + a)/(1 - a));
-                    }else{
+                    }
+                    else{
                         return NAN;
                     }
                 case Operation::Sech:
@@ -1056,14 +1129,16 @@ long double value)
                     a = coshl(a);
                     if(a == 0.){
                         return INFINITY;
-                    }else{
+                    }
+                    else{
                         return 1/a;
                     }
                 case Operation::ASech:
                     a = calc_tree(root->right, variable, value);
                     if((a <= 0.) || (a > 1.)){
                         return NAN;
-                    }else{
+                    }
+                    else{
                         return logl(1/a + sqrt(1/a/a - 1));
                     }
                 case Operation::Cosech:
@@ -1071,14 +1146,16 @@ long double value)
                     a = sinh(a);
                     if(a == 0.){
                         return INFINITY;
-                    }else{
+                    }
+                    else{
                         return 1/a;
                     }
                 case Operation::ACosech:
                     a = calc_tree(root->right, variable, value);
                     if(a == 0.){
                         return NAN;
-                    }else{
+                    }
+                    else{
                         return logl(1/a + sqrt(1/a/a + 1));
                     }
                 case Operation::Coth:
@@ -1086,21 +1163,24 @@ long double value)
                     a = tanhl(a);
                     if(a == 0.){
                         return INFINITY;
-                    }else{
+                    }
+                    else{
                         return 1/a;
                     }
                 case Operation::ACoth:
                     a = calc_tree(root->right, variable, value);
                     if((-1 <= a) && (a <= 1.)){
                         return NAN;
-                    }else{
+                    }
+                    else{
                         return 0.5 * logl((a+1)/(a-1));
                     }
                 case Operation::Condition:
                     a = calc_tree(root->left, variable, value);
                     if(a != 0.){
                         return calc_tree(root->right, variable, value);
-                    }else{
+                    }
+                    else{
                         return calc_tree(root->other, variable, value);
                     }
                 case Operation::Greater:
@@ -1108,7 +1188,8 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if(a > b){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::Less:
@@ -1116,7 +1197,8 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if(a < b){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::Equal:
@@ -1124,7 +1206,8 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if(a == b){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::GreaterEqual:
@@ -1132,7 +1215,8 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if(a >= b){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::LessEqual:
@@ -1140,7 +1224,8 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if(a <= b){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::NotEqual:
@@ -1148,14 +1233,16 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if(a != b){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::Not:
                     a = calc_tree(root->right, variable, value);
                     if(a == 0.){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::BitNot:
@@ -1166,7 +1253,8 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if((a != 0.) && (b != 0.)){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::Or:
@@ -1174,7 +1262,8 @@ long double value)
                     b = calc_tree(root->right, variable, value);
                     if((a != 0.) || (b != 0.)){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::Xor:
@@ -1183,7 +1272,8 @@ long double value)
                     if(((a != 0.) && (b == 0.)) ||
                     ((a == 0.) && (b != 0.)) ){
                         return 1.;
-                    }else{
+                    }
+                    else{
                         return 0.;
                     }
                 case Operation::BitAnd:
@@ -1201,18 +1291,22 @@ long double value)
                 default:
                     break;
             }
-        }else{ // value
+        }
+        else{ // value
             if(root->operation == Operation::Var){
                 if(root->name == variable){
                     return value;
-                }else{
+                }
+                else{
                     return 0.;
                 }
-            }else{
+            }
+            else{
                 return root->value;
             }
         }
-    }else{
+    }
+    else{
         return 0.;
     }
     return 0.;
@@ -1270,7 +1364,8 @@ bool Calculator::simplify(Node* root)
                             root->operation = Operation::Val;
                             root->value = 1.;
                             return true;
-                        }else if(root->right->value == 1.){
+                        }
+                        else if(root->right->value == 1.){
                             delete_tree(root->right);
                             n = root->left;
                             root->operation = n->operation;
@@ -1295,7 +1390,8 @@ bool Calculator::simplify(Node* root)
                             root->operation = Operation::Val;
                             root->value = 0.;
                             return true;
-                        }else if(root->right->value == 1.){
+                        }
+                        else if(root->right->value == 1.){
                             delete_tree(root->right);
                             n = root->left;
                             root->operation = n->operation;
@@ -1307,7 +1403,8 @@ bool Calculator::simplify(Node* root)
                             delete n;
                             return true;
                         }
-                    }else if(root->left->operation == Operation::Val){
+                    }
+                    else if(root->left->operation == Operation::Val){
                         if(root->left->value == 0.){
                             delete_tree(root->left);
                             root->left = 0;
@@ -1316,7 +1413,8 @@ bool Calculator::simplify(Node* root)
                             root->operation = Operation::Val;
                             root->value = 0.;
                             return true;
-                        }else if(root->left->value == 1.){
+                        }
+                        else if(root->left->value == 1.){
                             delete_tree(root->left);
                             n = root->right;
                             root->operation = n->operation;
@@ -1345,7 +1443,8 @@ bool Calculator::simplify(Node* root)
                             delete n;
                             return true;
                         }
-                    }else{
+                    }
+                    else{
                         if(root->left->operation == Operation::Val &&
                         root->left->value     == 0.  ){
                             root->operation = Operation::Val;
@@ -1373,7 +1472,8 @@ bool Calculator::simplify(Node* root)
                             delete n;
                             return true;
                         }
-                    }else if(root->left->operation == Operation::Val){
+                    }
+                    else if(root->left->operation == Operation::Val){
                         if(root->left->value == 0.){
                             delete_tree(root->left);
                             n = root->right;
@@ -2284,13 +2384,15 @@ void Calculator::diff(Node* root, const char* variable)
                     break;
             }
             while(simplify(root));
-        }else{ // value
+        }
+        else{ // value
             if(root->operation == Operation::Var){
                 if(root->name == variable){
                     root->operation = Operation::Val;
                     root->value = 1.;
                 }
-            }else{
+            }
+            else{
                 root->operation = Operation::Val;
                 root->value = 0.;
             }
@@ -2779,23 +2881,25 @@ void Calculator::view_tree(Node* root, string& result)
                     result += ")";
                     return;
             }
-        }else{ // value
+        }
+        else{ // value
             if(root->operation == Operation::Var){
                 result = root->name;
                 return;
-
-            }else if(root->operation == Operation::Val){
+            }
+            else if(root->operation == Operation::Val){
                 if(root->value < 0.0){
                     result  = '(';
                     result += (double)root->value;
                     result += ')';
-                }else{
+                }
+                else{
                     result  = "";
                     result += (double)root->value;
                 }
                 return;
-
-            }else{
+            }
+            else{
                 result  = "(Invalid node: operation: ";
                 result += (int)root->operation;
                 result += ", value: ";
@@ -2812,7 +2916,8 @@ void Calculator::view_tree(Node* root, string& result)
                 return;
             }
         }
-    }else{
+    }
+    else{
         result = "";
     }
     result = "";
