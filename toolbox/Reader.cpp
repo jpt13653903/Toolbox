@@ -69,6 +69,14 @@ bool Reader::is_hex_digit(ptrdiff_t offset) const
 }
 //------------------------------------------------------------------------------
 
+bool Reader::is_letter(ptrdiff_t offset) const
+{
+    char c = peek(offset);
+    return ('a' <= c && c <= 'z')
+        || ('A' <= c && c <= 'Z');
+}
+//------------------------------------------------------------------------------
+
 char Reader::get()
 {
     char c = peek();

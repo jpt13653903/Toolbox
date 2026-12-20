@@ -50,9 +50,10 @@ namespace toolbox{
             char     peek(ptrdiff_t offset = 0) const;
             char32_t peek_utf8(size_t& length) const;
 
-            // Is the character at "offset" a digit?
-            bool is_digit(ptrdiff_t offset = 0) const;
+            // Is the character at "offset" a ...?
+            bool is_digit    (ptrdiff_t offset = 0) const;
             bool is_hex_digit(ptrdiff_t offset = 0) const;
+            bool is_letter   (ptrdiff_t offset = 0) const;
 
             // Returns the current character and moves past it
             char get();
