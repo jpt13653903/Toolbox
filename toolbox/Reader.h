@@ -38,8 +38,12 @@ namespace toolbox{
         //----------------------------------------------------------------------
 
         public:
-            // Also skips a leading UTF-8 byte-order mark, if present
+            // Stores the buffer and calls reset()
             Reader(const std::string_view language, std::string_view buffer);
+
+            // Reset to the beginning of the buffer
+            // Also skips a leading UTF-8 byte-order mark, if present
+            void reset();
 
             // The character at "offset" from the current position;
             // 0 if that is outside the buffer
@@ -52,6 +56,10 @@ namespace toolbox{
 
             // Returns the current character and moves past it
             char get();
+
+            // Reads till the end of the current line and moves past it
+            // Also strips trailing white-space
+            std::string get_line();
 
             // Moves "count" characters forward (backward if negative).
             // Does not track lines: use new_line() to move past line breaks.

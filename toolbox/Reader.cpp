@@ -19,8 +19,19 @@ using namespace toolbox::unicode;
 
 Reader::Reader(const string_view language, string_view buffer)
 {
-    this->language = language;
     this->buffer   = buffer;
+    this->language = language;
+
+    reset();
+}
+//------------------------------------------------------------------------------
+
+void Reader::reset()
+{
+    error_reported      = false;
+    position.index      = 0;
+    position.line       = 1;
+    position.line_start = 0;
 
     if(starts_with("\xEF\xBB\xBF")){
         position.index      = 3;
@@ -63,6 +74,22 @@ char Reader::get()
     char c = peek();
     if(position.index < buffer.size()) position.index++;
     return c;
+}
+//------------------------------------------------------------------------------
+
+string Reader::get_line()
+{
+    string result;
+
+    char c = peek();
+    while(position.index < buffer.size() && c != '\r' && c != '\n'){
+        result += c;
+        position.index++;
+        c = peek();
+    }
+    new_line();
+    result.erase(result.find_last_not_of(" \t\r\n\f\v") + 1);
+    return result;
 }
 //------------------------------------------------------------------------------
 
