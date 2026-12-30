@@ -77,6 +77,13 @@ bool Reader::is_letter(ptrdiff_t offset) const
 }
 //------------------------------------------------------------------------------
 
+bool Reader::is_newline(ptrdiff_t offset) const
+{
+    char c = peek(offset);
+    return c == '\r' || c == '\n';
+}
+//------------------------------------------------------------------------------
+
 char Reader::get()
 {
     char c = peek();
@@ -162,9 +169,16 @@ bool Reader::read_hex(int digits, uint32_t& value)
 void Reader::report_error(const string_view message)
 {
     if(error_reported) return;
-    error("%s error on line %u, column %d:\n  %s",
-          language.c_str(), position.line, column()+1, string(message).c_str());
+    error("%s\n       " ANSI_FG_BRIGHT_BLACK "%s line %u, column %d",
+          string(message).c_str(), language.c_str(), position.line, column()+1);
     error_reported = true;
+}
+//------------------------------------------------------------------------------
+
+void Reader::report_warning(const string_view message)
+{
+    warning("%s\n         " ANSI_FG_BRIGHT_BLACK "%s line %u, column %d",
+            string(message).c_str(), language.c_str(), position.line, column()+1);
 }
 //------------------------------------------------------------------------------
 

@@ -54,6 +54,7 @@ namespace toolbox{
             bool is_digit    (ptrdiff_t offset = 0) const;
             bool is_hex_digit(ptrdiff_t offset = 0) const;
             bool is_letter   (ptrdiff_t offset = 0) const;
+            bool is_newline  (ptrdiff_t offset = 0) const;
 
             // Returns the current character and moves past it
             char get();
@@ -93,6 +94,9 @@ namespace toolbox{
 
             // Reports the first error only, with the current line and column
             void report_error(const std::string_view message);
+
+            // Reports a warning, with line and column information
+            void report_warning(const std::string_view message);
 
             // Whether report_error() has been called
             bool has_error() const { return error_reported; }
