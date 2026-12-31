@@ -52,6 +52,7 @@ namespace toolbox{
             uint64_t read (      char* buffer, uint64_t must_read);
             uint64_t write(const char* buffer); // Null-terminated
             uint64_t write(const char* buffer, uint64_t must_write);
+            uint64_t write(const std::string& buffer);
             bool     flush();
 
             // Opens, reads and closes the file

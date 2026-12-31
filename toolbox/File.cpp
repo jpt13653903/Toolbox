@@ -236,6 +236,12 @@ uint64_t File::write(const char* buffer, uint64_t must_write)
 }
 //------------------------------------------------------------------------------
 
+uint64_t File::write(const string& buffer)
+{
+    return write(buffer.data(), buffer.size());
+}
+//------------------------------------------------------------------------------
+
 bool File::flush()
 {
     if(handle == INVALID_HANDLE_VALUE) return false;
