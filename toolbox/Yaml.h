@@ -99,8 +99,8 @@ namespace toolbox{
             // If "length" is 0, "strlen" is used to determine the length
             bool parse(const char* yaml, size_t length = 0);
 
-            // Converts to a YAML string (internal allocation, do not free)
-            std::string stringify();
+            // Converts to a YAML string
+            std::string stringify(int indent = 0);
     };
 }
 //------------------------------------------------------------------------------

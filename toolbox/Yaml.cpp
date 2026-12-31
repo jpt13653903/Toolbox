@@ -1217,7 +1217,7 @@ void Yaml::write_collection(std::string& out, int indent, bool skip_first_indent
 }
 //------------------------------------------------------------------------------
 
-std::string Yaml::stringify()
+std::string Yaml::stringify(int indent)
 {
     std::string result;
 
@@ -1225,7 +1225,7 @@ std::string Yaml::stringify()
                       (type == Type::Array  && !items  .empty());
 
     if(collection){
-        write_collection(result, 0, false);
+        write_collection(result, indent, false);
     }
     else{
         write_scalar(result);

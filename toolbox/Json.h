@@ -47,7 +47,7 @@ namespace toolbox{
             // If "length" is 0, "strlen" is used to determine the length
             bool parse(const char* json, size_t length = 0);
 
-            // Converts to a JSON string (internal allocation, do not free)
+            // Converts to a JSON string
             std::string stringify();
     };
 }
