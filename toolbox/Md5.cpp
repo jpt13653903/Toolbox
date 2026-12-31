@@ -10,6 +10,7 @@ SPDX-License-Identifier: MIT
 #include "FancyPrint.h"
 //------------------------------------------------------------------------------
 
+using std::string;
 using namespace toolbox;
 //------------------------------------------------------------------------------
 
@@ -138,6 +139,40 @@ void Md5::digest(const char* data, uint32_t* result)
     uint32_t length;
     for(length = 0; data[length]; length++);
     digest((uint8_t*)data, length, result);
+}
+//------------------------------------------------------------------------------
+
+string Md5::to_string(const uint32_t* digest)
+{
+    static constexpr char hex[] = "0123456789abcdef";
+
+    string result;
+    result.reserve(32);
+
+    for(int n = 0; n < 4; n++){
+        for(int shift = 0; shift < 32; shift += 8){
+            const uint32_t byte = (digest[n] >> shift) & 0xFF;
+            result += hex[byte >> 4];
+            result += hex[byte & 0xF];
+        }
+    }
+    return result;
+}
+//------------------------------------------------------------------------------
+
+string Md5::digest(const uint8_t* data, uint32_t length)
+{
+    uint32_t result[4];
+    digest(data, length, result);
+    return to_string(result);
+}
+//------------------------------------------------------------------------------
+
+string Md5::digest(const char* data)
+{
+    uint32_t result[4];
+    digest(data, result);
+    return to_string(result);
 }
 //------------------------------------------------------------------------------
 

@@ -19,6 +19,7 @@ so the padding is done on-the-fly instead of a pre-processing step.
 //------------------------------------------------------------------------------
 
 #include <stdint.h>
+#include <string>
 //------------------------------------------------------------------------------
 
 namespace toolbox{
@@ -32,11 +33,16 @@ namespace toolbox{
         private: // Helper functions
             uint8_t md5_byte (uint32_t byte_index);
             void    md5_block(uint32_t block_index, uint32_t* block);
+
+            std::string to_string(const uint32_t* digest);
         //--------------------------------------------------------------------------
 
         public: // Public interface
             void digest(const uint8_t* data, uint32_t length, uint32_t* result);
             void digest(const char*    data,                  uint32_t* result);
+
+            std::string digest(const uint8_t* data, uint32_t length);
+            std::string digest(const char*    data);
     };
 }
 //------------------------------------------------------------------------------

@@ -10,6 +10,7 @@ SPDX-License-Identifier: MIT
 
 #include <string.h>
 
+using std::string;
 using namespace toolbox;
 
 Md5 md5;
@@ -17,24 +18,16 @@ Md5 md5;
 
 bool md5_test(const char* data, bool with_length, const char* expected)
 {
-    uint32_t result[4];
+    string result;
 
-    if(with_length) md5.digest((uint8_t*)data, strlen(data), result);
-    else            md5.digest(          data,               result);
-
-    char result_string[64];
-    for(int n = 0; n < 4; n++){
-        for(int b = 0; b < 8; b += 2){
-            snprintf(result_string + 8*n + b, 64, "%02x", (result[n] >> 4*b) & 0xFF);
-        }
-    }
-    result_string[32] = 0;
+    if(with_length) result = md5.digest((uint8_t*)data, strlen(data));
+    else            result = md5.digest(          data);
 
     info("Data     = \"%s\"", data);
-    info("Result   = %s"    , result_string);
+    info("Result   = %s"    , result.c_str());
     info("Expected = %s"    , expected);
     printf("\n");
-    return !strcmp(result_string, expected);
+    return result == expected;
 }
 //------------------------------------------------------------------------------
 
